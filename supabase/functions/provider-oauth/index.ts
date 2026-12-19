@@ -145,7 +145,7 @@ async function finishCallback(url: URL) {
   const provider = providerValue;
   const stateHash = await sha256(state);
   // The state digest is stored independently from the encrypted PKCE verifier.
-  const rows = await rest("provider_oauth_states?select=id,owner_id,provider,expires_at,state_hash,pkce_verifier_ciphertext,pkce_verifier_iv&state_hash=eq." + stateHash + "&provider=eq." + provider + "&expires_at=gt." + encodeURIComponent(new Date().toISOString()) + "&limit=1");
+  const rows = await rest("provider_oauth_states?select=id,owner_id,workspace_id,provider,expires_at,state_hash,pkce_verifier_ciphertext,pkce_verifier_iv&state_hash=eq." + stateHash + "&provider=eq." + provider + "&expires_at=gt." + encodeURIComponent(new Date().toISOString()) + "&limit=1");
   const candidate = Array.isArray(rows) ? rows[0] : null;
   if (!candidate) return redirect("error", provider, "state_expired_or_invalid");
 
@@ -177,11 +177,11 @@ async function finishCallback(url: URL) {
     const accountId = provider === "slack" ? String(tokens.team?.id ?? "") : provider === "hubspot" ? String(tokens.hub_id ?? "") : String(tokens.id ?? "");
     const displayName = provider === "slack" ? String(tokens.team?.name ?? "Slack workspace") : provider === "hubspot" ? "HubSpot portal " + (tokens.hub_id ?? "") : "Salesforce organization";
     const scopes = String(tokens.scope ?? cfg.scopes).split(/[ ,]+/).filter(Boolean);
-    const connectionRows = await rest("provider_connections?on_conflict=owner_id,provider", {
+    const connectionRows = await rest("provider_connections?on_conflict=workspace_id,provider", {
       method: "POST",
       headers: { Prefer: "resolution=merge-duplicates,return=representation" },
       body: JSON.stringify({
-        owner_id: saved.owner_id, provider, provider_account_id: accountId,
+        owner_id: saved.owner_id, workspace_id: saved.workspace_id, provider, provider_account_id: accountId,
         display_name: displayName.slice(0, 160), scopes, status: "connected",
         connected_at: new Date().toISOString(), updated_at: new Date().toISOString(),
       }),
@@ -231,6 +231,10 @@ Deno.serve(async (req: Request) => {
     if (action === "start") {
       if (!validProvider(body.provider)) return json({ error: "Unsupported provider." }, 400);
       const provider = body.provider;
+      const workspaceId = String(body.workspace_id ?? "");
+      if (!workspaceId) return json({ error: "Select a workspace before connecting a provider." }, 400);
+      const membership = await rest("workspace_members?select=workspace_id&workspace_id=eq." + encodeURIComponent(workspaceId) + "&user_id=eq." + encodeURIComponent(user.id) + "&limit=1");
+      if (!Array.isArray(membership) || !membership.length) return json({ error: "You are not a member of this workspace." }, 403);
       const cfg = config(provider);
       if (!cfg.clientId || !cfg.clientSecret || !Deno.env.get("NEXORA_OAUTH_ENCRYPTION_KEY")) {
         return json({ error: "This provider is not configured by the project owner yet. No credentials should be entered in this page." }, 409);
@@ -253,7 +257,7 @@ Deno.serve(async (req: Request) => {
       await rest("provider_oauth_states", {
         method: "POST", headers: { Prefer: "return=minimal" },
         body: JSON.stringify({
-          owner_id: user.id, provider, state_hash: stateHash,
+          owner_id: user.id, workspace_id: workspaceId, provider, state_hash: stateHash,
           pkce_verifier_ciphertext: pkceVerifierCiphertext,
           pkce_verifier_iv: pkceVerifierIv,
           expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
