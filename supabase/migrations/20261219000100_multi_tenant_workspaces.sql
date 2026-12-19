@@ -98,11 +98,11 @@ create policy workspace_members_member_read on public.workspace_members for sele
 using(public.is_workspace_member(workspace_id));
 drop policy if exists workspace_members_admin_insert on public.workspace_members;
 create policy workspace_members_admin_insert on public.workspace_members for insert to authenticated
-with check(public.has_workspace_role(workspace_id,array['owner','admin']) and role <> 'owner');
+with check((public.has_workspace_role(workspace_id,array['owner']) and role in ('admin','member','viewer')) or (public.has_workspace_role(workspace_id,array['admin']) and role in ('member','viewer')));
 drop policy if exists workspace_members_admin_update on public.workspace_members;
 create policy workspace_members_admin_update on public.workspace_members for update to authenticated
-using(public.has_workspace_role(workspace_id,array['owner','admin']) and role <> 'owner')
-with check(public.has_workspace_role(workspace_id,array['owner','admin']) and role <> 'owner');
+using((public.has_workspace_role(workspace_id,array['owner']) and role <> 'owner') or (public.has_workspace_role(workspace_id,array['admin']) and role in ('member','viewer')))
+with check((public.has_workspace_role(workspace_id,array['owner']) and role in ('admin','member','viewer')) or (public.has_workspace_role(workspace_id,array['admin']) and role in ('member','viewer')));
 drop policy if exists workspace_members_admin_delete on public.workspace_members;
 create policy workspace_members_admin_delete on public.workspace_members for delete to authenticated
 using(public.has_workspace_role(workspace_id,array['owner','admin']) and role <> 'owner');
@@ -132,5 +132,43 @@ using(public.is_workspace_member(workspace_id));
 drop policy if exists notification_deliveries_workspace_select on public.notification_deliveries;
 create policy notification_deliveries_workspace_select on public.notification_deliveries for select to authenticated
 using(workspace_id is not null and public.is_workspace_member(workspace_id));
+
+-- Create a personal workspace for every new signup. The function is not executable by client roles.
+create or replace function public.create_personal_workspace_for_new_user()
+returns trigger language plpgsql security definer
+set search_path=public,pg_temp
+as $
+declare
+  v_workspace_id uuid;
+  v_name text;
+begin
+  v_name := coalesce(nullif(split_part(coalesce(new.email,''),'@',1),''),'My') || '''s workspace';
+  insert into public.workspaces(name,slug,created_by)
+  values(v_name,'user-' || replace(new.id::text,'-',''),new.id)
+  returning id into v_workspace_id;
+  insert into public.workspace_members(workspace_id,user_id,role)
+  values(v_workspace_id,new.id,'owner');
+  return new;
+end;
+$;
+revoke all on function public.create_personal_workspace_for_new_user() from public,anon,authenticated;
+drop trigger if exists create_personal_workspace_after_signup on auth.users;
+create trigger create_personal_workspace_after_signup
+after insert on auth.users for each row
+execute function public.create_personal_workspace_for_new_user();
+
+-- Workspace members can read related monitoring records, but cannot see another tenant's rows.
+drop policy if exists integration_checks_workspace_select on public.integration_checks;
+create policy integration_checks_workspace_select on public.integration_checks for select to authenticated
+using(exists(select 1 from public.integrations i where i.id=integration_checks.integration_id and public.is_workspace_member(i.workspace_id)));
+drop policy if exists integration_events_workspace_select on public.integration_events;
+create policy integration_events_workspace_select on public.integration_events for select to authenticated
+using(exists(select 1 from public.integrations i where i.id=integration_events.integration_id and public.is_workspace_member(i.workspace_id)));
+drop policy if exists integration_alerts_workspace_select on public.integration_alerts;
+create policy integration_alerts_workspace_select on public.integration_alerts for select to authenticated
+using(exists(select 1 from public.integrations i where i.id=integration_alerts.integration_id and public.is_workspace_member(i.workspace_id)));
+drop policy if exists permission_mappings_workspace_select on public.permission_mappings;
+create policy permission_mappings_workspace_select on public.permission_mappings for select to authenticated
+using(exists(select 1 from public.integrations i where i.id=permission_mappings.integration_id and public.is_workspace_member(i.workspace_id)));
 
 commit;
