@@ -116,7 +116,7 @@ async function nxRenderConnections(host) {
       if (feedback) feedback.textContent = "Starting secure authorization…";
       try {
         const provider = button.dataset.nxConnect;
-        const result = await nxInvokeEdge("provider-oauth", { action: "start", provider });
+        const result = await nxInvokeEdge("provider-oauth", { action: "start", provider, workspace_id: window.nxGetWorkspaceId?.() || null });
         let authorizationUrl;
         try { authorizationUrl = new URL(result.redirect_url); } catch { throw new Error("The provider did not return a valid authorization URL."); }
         const allowed = {
