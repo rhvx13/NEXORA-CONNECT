@@ -133,6 +133,29 @@ drop policy if exists notification_deliveries_workspace_select on public.notific
 create policy notification_deliveries_workspace_select on public.notification_deliveries for select to authenticated
 using(workspace_id is not null and public.is_workspace_member(workspace_id));
 
+-- Workspace creation is performed atomically; clients cannot self-assign an elevated role.
+create or replace function public.create_workspace(p_name text)
+returns uuid language plpgsql security definer
+set search_path=public,pg_temp
+as $
+declare
+  v_uid uuid := auth.uid();
+  v_id uuid;
+  v_slug text;
+  v_name text := trim(coalesce(p_name,''));
+begin
+  if v_uid is null then raise exception 'Authentication required'; end if;
+  if char_length(v_name) < 2 or char_length(v_name) > 120 then raise exception 'Workspace name must be 2 to 120 characters'; end if;
+  v_slug := trim(both '-' from regexp_replace(lower(v_name),'[^a-z0-9]+','-','g'));
+  v_slug := left(coalesce(nullif(v_slug,''),'workspace'),45) || '-' || substr(replace(gen_random_uuid()::text,'-',''),1,10);
+  insert into public.workspaces(name,slug,created_by) values(v_name,v_slug,v_uid) returning id into v_id;
+  insert into public.workspace_members(workspace_id,user_id,role) values(v_id,v_uid,'owner');
+  return v_id;
+end;
+$;
+revoke all on function public.create_workspace(text) from public,anon;
+grant execute on function public.create_workspace(text) to authenticated;
+
 -- Create a personal workspace for every new signup. The function is not executable by client roles.
 create or replace function public.create_personal_workspace_for_new_user()
 returns trigger language plpgsql security definer
