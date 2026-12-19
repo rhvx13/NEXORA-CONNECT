@@ -10,6 +10,7 @@ let nxAuthReturnFocus = null;
 let nxRefreshPromise = null;
 let nxWorkspaceId = null;
 let nxWorkspaceRows = [];
+window.nxGetWorkspaceId=()=>nxWorkspaceId;
 function nxHeaders(token){return {apikey:NX_KEY,Authorization:"Bearer "+(token||NX_KEY),"Content-Type":"application/json"};}
 function nxValidateEndpoint(value){
  const raw=String(value||"").trim();
