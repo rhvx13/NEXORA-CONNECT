@@ -56,6 +56,9 @@ from public.workspaces w where w.created_by=i.owner_id and i.workspace_id is nul
 create index if not exists integrations_workspace_created_idx on public.integrations(workspace_id,created_at desc);
 
 alter table public.provider_connections add column if not exists workspace_id uuid references public.workspaces(id) on delete cascade;
+alter table public.provider_oauth_states add column if not exists workspace_id uuid references public.workspaces(id) on delete cascade;
+update public.provider_oauth_states s set workspace_id=w.id
+from public.workspaces w where w.created_by=s.owner_id and s.workspace_id is null;
 update public.provider_connections p set workspace_id=w.id
 from public.workspaces w where w.created_by=p.owner_id and p.workspace_id is null;
 create index if not exists provider_connections_workspace_idx on public.provider_connections(workspace_id,provider);
@@ -70,6 +73,7 @@ from public.workspaces w where w.created_by=d.owner_id and d.workspace_id is nul
 -- Fail closed: a workspace-scoped row must always have a workspace after backfill.
 alter table public.integrations alter column workspace_id set not null;
 alter table public.provider_connections alter column workspace_id set not null;
+alter table public.provider_oauth_states alter column workspace_id set not null;
 create unique index if not exists provider_connections_workspace_provider_uidx
   on public.provider_connections(workspace_id,provider);
 
