@@ -8,6 +8,8 @@ let nxSession = null;
 let nxMode = "signin";
 let nxAuthReturnFocus = null;
 let nxRefreshPromise = null;
+let nxWorkspaceId = null;
+let nxWorkspaceRows = [];
 function nxHeaders(token){return {apikey:NX_KEY,Authorization:"Bearer "+(token||NX_KEY),"Content-Type":"application/json"};}
 function nxValidateEndpoint(value){
  const raw=String(value||"").trim();
@@ -32,9 +34,24 @@ function nxOpen(){const backdrop=document.getElementById("nxAuthBackdrop");if(!b
 function nxClose(){const backdrop=document.getElementById("nxAuthBackdrop");if(!backdrop.classList.contains("open"))return;backdrop.classList.remove("open");if(nxAuthReturnFocus&&typeof nxAuthReturnFocus.focus==="function")nxAuthReturnFocus.focus();nxAuthReturnFocus=null;}
 document.addEventListener("keydown",event=>{const backdrop=document.getElementById("nxAuthBackdrop");if(!backdrop||!backdrop.classList.contains("open"))return;if(event.key==="Escape"){event.preventDefault();nxClose();return;}if(event.key!=="Tab")return;const focusable=[...backdrop.querySelectorAll("button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}});
 function nxSetMode(mode){nxMode=mode;const recovery=mode==="recovery";const email=document.getElementById("nxEmail");const emailLabel=document.querySelector("label[for=nxEmail]");document.getElementById("nxAuthTitle").textContent=recovery?"Set a new password":mode==="signin"?"Sign in to your workspace":"Create your workspace account";if(email){email.required=!recovery;email.disabled=recovery;email.style.display=recovery?"none":"";}if(emailLabel)emailLabel.style.display=recovery?"none":"";document.querySelector("label[for=nxPassword]").textContent=recovery?"New password":"Password";document.getElementById("nxPassword").placeholder=recovery?"Enter your new password":"At least 8 characters";document.getElementById("nxAuthSubmit").textContent=recovery?"Update password":mode==="signin"?"Sign in":"Create account";document.getElementById("nxAuthSwitch").classList.toggle("hidden",recovery);document.getElementById("nxForgotPassword").classList.toggle("hidden",recovery||mode!=="signin");document.getElementById("nxPassword").autocomplete=mode==="signin"?"current-password":"new-password";document.getElementById("nxAuthMessage").textContent="";}
+async function nxLoadWorkspaceContext(){
+ if(!nxSession?.access_token)return;
+ await nxFresh();
+ const response=await fetch(NX_URL+"/rest/v1/workspaces?select=id,name,slug&order=created_at.asc",{headers:nxHeaders(nxSession.access_token)});
+ if(!response.ok)throw new Error("Workspace setup is not applied yet. Ask the project owner to apply the latest Supabase migrations.");
+ nxWorkspaceRows=await nxReadArray(response,"Workspaces");
+ if(!nxWorkspaceRows.length)throw new Error("No workspace is available for this account. Apply the workspace provisioning migration.");
+ let saved=null;try{saved=localStorage.getItem("nx_active_workspace");}catch(e){}
+ nxWorkspaceId=nxWorkspaceRows.some(w=>w.id===saved)?saved:nxWorkspaceRows[0].id;
+ try{localStorage.setItem("nx_active_workspace",nxWorkspaceId);}catch(e){}
+ const select=document.getElementById("nxWorkspaceSelect");
+ if(select){select.innerHTML=nxWorkspaceRows.map(w=>"<option value='"+nxEscape(w.id)+"'>"+nxEscape(w.name)+"</option>").join("");select.value=nxWorkspaceId;select.classList.remove("hidden");}
+ document.getElementById("nxCreateWorkspace")?.classList.remove("hidden");
+}
 async function nxLoad(){
  if(!nxSession||!nxSession.access_token)return;
  await nxFresh();
+ await nxLoadWorkspaceContext();
  const h=nxHeaders(nxSession.access_token);
  const r=await fetch(NX_URL+"/rest/v1/integrations?select=id,name,provider,status,base_url,created_at,monitor_enabled,monitor_interval_minutes,alert_after_failures,monitor_last_run_at&order=created_at.desc",{headers:h});
  if(!r.ok){const error=await r.json().catch(()=>({}));throw new Error(error.message||"Could not load saved integrations. Check Data API grants and RLS.");}
@@ -197,7 +214,7 @@ document.addEventListener("submit",async e=>{
   const monitorEnabled=document.getElementById("monitorEnabled").checked;
   if(monitorEnabled&&!baseUrl)throw new Error("Add a public HTTPS health endpoint before enabling scheduled monitoring.");
   const monitorSettings={monitor_enabled:monitorEnabled,monitor_interval_minutes:Number(document.getElementById("monitorInterval").value),alert_after_failures:Number(document.getElementById("monitorAlertThreshold").value),expected_status_code:document.getElementById("expectedStatusCode").value?Number(document.getElementById("expectedStatusCode").value):null,expected_content_type:document.getElementById("expectedContentType").value||null,max_latency_ms:document.getElementById("maxLatencyMs").value?Number(document.getElementById("maxLatencyMs").value):null};
-  const payload=editing?{name,provider,base_url:baseUrl,...monitorSettings}:{owner_id:nxSession.user.id,name,provider,base_url:baseUrl,environment:"development",status:"unknown",...monitorSettings};
+  const payload=editing?{name,provider,base_url:baseUrl,...monitorSettings}:{owner_id:nxSession.user.id,workspace_id:nxWorkspaceId,name,provider,base_url:baseUrl,environment:"development",status:"unknown",...monitorSettings};
   const r=await fetch(url,{method:editing?"PATCH":"POST",headers:{...nxHeaders(nxSession.access_token),Prefer:"return=representation"},body:JSON.stringify(payload)});
   const d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.message||d.details||"Could not save integration.");
@@ -563,3 +580,25 @@ document.addEventListener("click",async event=>{
 });
 
 window.nxRefreshDashboard=async function(){if(!nxSession||!nxSession.access_token)throw new Error("Sign in to refresh workspace data.");await nxLoad();const page=document.getElementById("genericTitle")?.textContent;if(page==="Integrations")await nxRenderDataPage("integrations");if(page==="Alerts")await nxRenderDataPage("alerts");};
+
+document.getElementById("nxWorkspaceSelect")?.addEventListener("change",async event=>{
+ const next=event.target.value;if(!next||next===nxWorkspaceId)return;
+ nxWorkspaceId=next;try{localStorage.setItem("nx_active_workspace",next);}catch(e){}
+ try{await nxLoad();if(document.getElementById("genericTitle").textContent==="Integrations")await nxRenderDataPage("integrations");nxShow("Workspace switched.");}
+ catch(error){nxShow(error.message||"Could not switch workspace.");}
+});
+document.getElementById("nxCreateWorkspace")?.addEventListener("click",async()=>{
+ const name=window.prompt("Enter a name for the new workspace:");
+ if(name===null)return;
+ if(name.trim().length<2){nxShow("Workspace name must contain at least 2 characters.");return;}
+ const button=document.getElementById("nxCreateWorkspace");button.disabled=true;
+ try{
+  await nxFresh();
+  const response=await fetch(NX_URL+"/rest/v1/rpc/create_workspace",{method:"POST",headers:nxHeaders(nxSession.access_token),body:JSON.stringify({p_name:name.trim()})});
+  const data=await response.json().catch(()=>null);
+  if(!response.ok)throw new Error(data?.message||"Workspace creation failed.");
+  nxWorkspaceId=data;try{localStorage.setItem("nx_active_workspace",data);}catch(e){}
+  await nxLoad();nxShow("Workspace created.");
+ }catch(error){nxShow(error.message||"Workspace creation failed.");}
+ finally{button.disabled=false;}
+});
