@@ -53,6 +53,9 @@ async function nxLoadWorkspaceContext(){
  const select=document.getElementById("nxWorkspaceSelect");
  if(select){select.innerHTML=nxWorkspaceRows.map(w=>"<option value='"+nxEscape(w.id)+"'>"+nxEscape(w.name)+"</option>").join("");select.value=nxWorkspaceId;select.classList.remove("hidden");}
  document.getElementById("nxCreateWorkspace")?.classList.remove("hidden");
+ const switcher=document.querySelector(".workspace-switch");
+ const activeWorkspace=nxWorkspaceRows.find(w=>w.id===nxWorkspaceId);
+ if(switcher&&activeWorkspace){const nameEl=switcher.querySelector("b"),planEl=switcher.querySelector("small");if(nameEl)nameEl.textContent=activeWorkspace.name;if(planEl)planEl.textContent="Your workspace";}
 }
 async function nxLoad(){
  if(!nxSession||!nxSession.access_token)return;
