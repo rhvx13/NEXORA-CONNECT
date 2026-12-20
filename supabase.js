@@ -8,6 +8,9 @@ let nxSession = null;
 let nxMode = "signin";
 let nxAuthReturnFocus = null;
 let nxRefreshPromise = null;
+let nxWorkspaceId = null;
+let nxWorkspaceRows = [];
+window.nxGetWorkspaceId=()=>nxWorkspaceId;
 function nxHeaders(token){return {apikey:NX_KEY,Authorization:"Bearer "+(token||NX_KEY),"Content-Type":"application/json"};}
 function nxValidateEndpoint(value){
  const raw=String(value||"").trim();
@@ -32,11 +35,26 @@ function nxOpen(){const backdrop=document.getElementById("nxAuthBackdrop");if(!b
 function nxClose(){const backdrop=document.getElementById("nxAuthBackdrop");if(!backdrop.classList.contains("open"))return;backdrop.classList.remove("open");if(nxAuthReturnFocus&&typeof nxAuthReturnFocus.focus==="function")nxAuthReturnFocus.focus();nxAuthReturnFocus=null;}
 document.addEventListener("keydown",event=>{const backdrop=document.getElementById("nxAuthBackdrop");if(!backdrop||!backdrop.classList.contains("open"))return;if(event.key==="Escape"){event.preventDefault();nxClose();return;}if(event.key!=="Tab")return;const focusable=[...backdrop.querySelectorAll("button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}});
 function nxSetMode(mode){nxMode=mode;const recovery=mode==="recovery";const email=document.getElementById("nxEmail");const emailLabel=document.querySelector("label[for=nxEmail]");document.getElementById("nxAuthTitle").textContent=recovery?"Set a new password":mode==="signin"?"Sign in to your workspace":"Create your workspace account";if(email){email.required=!recovery;email.disabled=recovery;email.style.display=recovery?"none":"";}if(emailLabel)emailLabel.style.display=recovery?"none":"";document.querySelector("label[for=nxPassword]").textContent=recovery?"New password":"Password";document.getElementById("nxPassword").placeholder=recovery?"Enter your new password":"At least 8 characters";document.getElementById("nxAuthSubmit").textContent=recovery?"Update password":mode==="signin"?"Sign in":"Create account";document.getElementById("nxAuthSwitch").classList.toggle("hidden",recovery);document.getElementById("nxForgotPassword").classList.toggle("hidden",recovery||mode!=="signin");document.getElementById("nxPassword").autocomplete=mode==="signin"?"current-password":"new-password";document.getElementById("nxAuthMessage").textContent="";}
+async function nxLoadWorkspaceContext(){
+ if(!nxSession?.access_token)return;
+ await nxFresh();
+ const response=await fetch(NX_URL+"/rest/v1/workspaces?select=id,name,slug&order=created_at.asc",{headers:nxHeaders(nxSession.access_token)});
+ if(!response.ok)throw new Error("Workspace setup is not applied yet. Ask the project owner to apply the latest Supabase migrations.");
+ nxWorkspaceRows=await nxReadArray(response,"Workspaces");
+ if(!nxWorkspaceRows.length)throw new Error("No workspace is available for this account. Apply the workspace provisioning migration.");
+ let saved=null;try{saved=localStorage.getItem("nx_active_workspace");}catch(e){}
+ nxWorkspaceId=nxWorkspaceRows.some(w=>w.id===saved)?saved:nxWorkspaceRows[0].id;
+ try{localStorage.setItem("nx_active_workspace",nxWorkspaceId);}catch(e){}
+ const select=document.getElementById("nxWorkspaceSelect");
+ if(select){select.innerHTML=nxWorkspaceRows.map(w=>"<option value='"+nxEscape(w.id)+"'>"+nxEscape(w.name)+"</option>").join("");select.value=nxWorkspaceId;select.classList.remove("hidden");}
+ document.getElementById("nxCreateWorkspace")?.classList.remove("hidden");
+}
 async function nxLoad(){
  if(!nxSession||!nxSession.access_token)return;
  await nxFresh();
+ await nxLoadWorkspaceContext();
  const h=nxHeaders(nxSession.access_token);
- const r=await fetch(NX_URL+"/rest/v1/integrations?select=id,name,provider,status,base_url,created_at,monitor_enabled,monitor_interval_minutes,alert_after_failures,monitor_last_run_at&order=created_at.desc",{headers:h});
+ const r=await fetch(NX_URL+"/rest/v1/integrations?select=id,name,provider,status,base_url,created_at,monitor_enabled,monitor_interval_minutes,alert_after_failures,monitor_last_run_at&workspace_id=eq."+encodeURIComponent(nxWorkspaceId)+"&order=created_at.desc",{headers:h});
  if(!r.ok){const error=await r.json().catch(()=>({}));throw new Error(error.message||"Could not load saved integrations. Check Data API grants and RLS.");}
  const data=await nxReadArray(r,"Saved integrations");
  const since=new Date(Date.now()-7*86400000).toISOString();
@@ -197,7 +215,7 @@ document.addEventListener("submit",async e=>{
   const monitorEnabled=document.getElementById("monitorEnabled").checked;
   if(monitorEnabled&&!baseUrl)throw new Error("Add a public HTTPS health endpoint before enabling scheduled monitoring.");
   const monitorSettings={monitor_enabled:monitorEnabled,monitor_interval_minutes:Number(document.getElementById("monitorInterval").value),alert_after_failures:Number(document.getElementById("monitorAlertThreshold").value),expected_status_code:document.getElementById("expectedStatusCode").value?Number(document.getElementById("expectedStatusCode").value):null,expected_content_type:document.getElementById("expectedContentType").value||null,max_latency_ms:document.getElementById("maxLatencyMs").value?Number(document.getElementById("maxLatencyMs").value):null};
-  const payload=editing?{name,provider,base_url:baseUrl,...monitorSettings}:{owner_id:nxSession.user.id,name,provider,base_url:baseUrl,environment:"development",status:"unknown",...monitorSettings};
+  const payload=editing?{name,provider,base_url:baseUrl,...monitorSettings}:{owner_id:nxSession.user.id,workspace_id:nxWorkspaceId,name,provider,base_url:baseUrl,environment:"development",status:"unknown",...monitorSettings};
   const r=await fetch(url,{method:editing?"PATCH":"POST",headers:{...nxHeaders(nxSession.access_token),Prefer:"return=representation"},body:JSON.stringify(payload)});
   const d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.message||d.details||"Could not save integration.");
@@ -251,7 +269,7 @@ async function nxRenderDataPage(page){
   try{
     await nxFresh();
     const config={
-      integrations:{path:"integrations?select=id,name,provider,environment,status,created_at,monitor_enabled,monitor_interval_minutes,alert_after_failures&order=created_at.desc",title:"Saved integrations",columns:[["name","Name"],["provider","Type"],["environment","Environment"],["status","Latest check"],["monitor_enabled","Monitoring"],["monitor_interval_minutes","Interval"],["alert_after_failures","Alert threshold"],["created_at","Created"]]},
+      integrations:{path:"integrations?select=id,name,provider,environment,status,created_at,monitor_enabled,monitor_interval_minutes,alert_after_failures&workspace_id=eq."+encodeURIComponent(nxWorkspaceId)+"&order=created_at.desc",title:"Saved integrations",columns:[["name","Name"],["provider","Type"],["environment","Environment"],["status","Latest check"],["monitor_enabled","Monitoring"],["monitor_interval_minutes","Interval"],["alert_after_failures","Alert threshold"],["created_at","Created"]]},
       tests:{path:"integration_checks?select=id,integration_id,status,http_status,checked_at,latency_ms,summary&order=checked_at.desc&limit=100",title:"API test history",columns:[["integration_name","Integration"],["status","Result"],["http_status","HTTP status"],["latency_ms","Response time"],["summary","Details"],["checked_at","Tested at"]]},
       alerts:{path:"integration_alerts?select=integration_id,severity,status,message,last_status,consecutive_failures,first_triggered_at,resolved_at&order=first_triggered_at.desc&limit=100",title:"Monitoring alerts",columns:[["integration_name","Integration"],["severity","Severity"],["status","Status"],["message","Details"],["consecutive_failures","Failures"],["first_triggered_at","First triggered"],["resolved_at","Resolved at"]]},
       events:{path:"integration_events?select=event_type,message,severity,created_at,integration_id&order=created_at.desc&limit=50",title:"Recorded events",columns:[["event_type","Event"],["message","Details"],["severity","Severity"],["created_at","Date"]]},
@@ -264,7 +282,7 @@ async function nxRenderDataPage(page){
     const contractNote=page==="tests"?"<div class='nx-security-intro'><b>Response metadata contract checks</b><p>Checks use HEAD only and compare HTTP status, optional Content-Type, and response time. They do not read response bodies or validate JSON schemas.</p></div>":"";
     let permissionIntegrations=[];
     if(page==="permissions"){
-      const integrationsResponse=await fetch(NX_URL+"/rest/v1/integrations?select=id,name&order=name.asc",{headers:nxHeaders(nxSession.access_token)});
+      const integrationsResponse=await fetch(NX_URL+"/rest/v1/integrations?select=id,name&workspace_id=eq."+encodeURIComponent(nxWorkspaceId)+"&order=name.asc",{headers:nxHeaders(nxSession.access_token)});
       permissionIntegrations=await integrationsResponse.json().catch(()=>[]);
       if(!integrationsResponse.ok)throw new Error(permissionIntegrations.message||"Could not load integrations.");
       permissionForm=permissionIntegrations.length
@@ -274,9 +292,9 @@ async function nxRenderDataPage(page){
     const response=await fetch(NX_URL+"/rest/v1/"+config.path,{headers:nxHeaders(nxSession.access_token)});
     const data=await response.json().catch(()=>[]);
     if(!response.ok)throw new Error(data.message||data.details||"Unable to load these records.");
-    if(page==="tests"&&data.length){const ir=await fetch(NX_URL+"/rest/v1/integrations?select=id,name",{headers:nxHeaders(nxSession.access_token)});if(!ir.ok)throw new Error("Could not load integration names for API tests.");const integrations=await ir.json().catch(()=>[]);const names={};integrations.forEach(x=>names[x.id]=x.name);data.forEach(row=>row.integration_name=names[row.integration_id]||"Deleted integration");}
+    if(page==="tests"&&data.length){const ir=await fetch(NX_URL+"/rest/v1/integrations?select=id,name&workspace_id=eq."+encodeURIComponent(nxWorkspaceId),{headers:nxHeaders(nxSession.access_token)});if(!ir.ok)throw new Error("Could not load integration names for API tests.");const integrations=await ir.json().catch(()=>[]);const names={};integrations.forEach(x=>names[x.id]=x.name);data.forEach(row=>row.integration_name=names[row.integration_id]||"Deleted integration");}
     if(page==="permissions"&&data.length){const permissionNames={};permissionIntegrations.forEach(item=>permissionNames[item.id]=item.name);data.forEach(row=>row.integration_name=permissionNames[row.integration_id]||"Unknown integration");}
-    if(page==="alerts"&&data.length){const ir=await fetch(NX_URL+"/rest/v1/integrations?select=id,name",{headers:nxHeaders(nxSession.access_token)});if(!ir.ok)throw new Error("Could not load integration names for alerts.");const integrations=await ir.json().catch(()=>[]);const names={};integrations.forEach(x=>names[x.id]=x.name);data.forEach(row=>row.integration_name=names[row.integration_id]||"Deleted integration");}
+    if(page==="alerts"&&data.length){const ir=await fetch(NX_URL+"/rest/v1/integrations?select=id,name&workspace_id=eq."+encodeURIComponent(nxWorkspaceId),{headers:nxHeaders(nxSession.access_token)});if(!ir.ok)throw new Error("Could not load integration names for alerts.");const integrations=await ir.json().catch(()=>[]);const names={};integrations.forEach(x=>names[x.id]=x.name);data.forEach(row=>row.integration_name=names[row.integration_id]||"Deleted integration");}
     if(page==="integrations"&&data.length){const checksResponse=await fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at&order=checked_at.desc&limit=100",{headers:nxHeaders(nxSession.access_token)});if(!checksResponse.ok)throw new Error("Could not load latest integration check statuses.");const checkRows=await checksResponse.json().catch(()=>[]);const latestChecksById={};for(const check of checkRows){if(!latestChecksById[check.integration_id])latestChecksById[check.integration_id]=check;}data.forEach(row=>{row.status=latestChecksById[row.id]?.status||"not_checked";});}
     if(!data.length){const emptyTitle=page==="alerts"?"No alerts":page==="tests"?"No API tests yet":"No records yet";const emptyText=page==="alerts"?"No monitoring alerts have been opened. Enable monitoring on an integration to start receiving in-app alerts.":page==="tests"?"Run a check from the Integrations page to create your first API test result.":config.title+" will appear here when they are added to your workspace.";host.innerHTML=contractNote+permissionForm+"<div class='empty-state'><div class='empty-icon'>⌘</div><h2>"+emptyTitle+"</h2><p>"+emptyText+"</p>"+(page==="tests"?"<button class='secondary-button' type='button' data-go='integrations'>Open integrations</button>":"")+"</div>";if(page==="permissions")nxBindPermissionForm();return;}
     const headers=config.columns.map(c=>"<th>"+c[1]+"</th>").join("");
@@ -289,7 +307,7 @@ async function nxRenderDataPage(page){
 async function nxRenderSecurityReview(host){
   const headers=nxHeaders(nxSession.access_token);
   const [integrationsResponse,permissionsResponse,checksResponse]=await Promise.all([
-    fetch(NX_URL+"/rest/v1/integrations?select=id,name,base_url,monitor_enabled,monitor_interval_minutes,expected_status_code,expected_content_type,max_latency_ms&order=created_at.desc",{headers}),
+    fetch(NX_URL+"/rest/v1/integrations?select=id,name,base_url,monitor_enabled,monitor_interval_minutes,expected_status_code,expected_content_type,max_latency_ms&workspace_id=eq."+encodeURIComponent(nxWorkspaceId)+"&order=created_at.desc",{headers}),
     fetch(NX_URL+"/rest/v1/permission_mappings?select=integration_id,permission_name,access_level,review_status,principal_type,resource_scope,data_classification,risk_level,expires_at,review_notes&limit=500",{headers}),
     fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at&order=checked_at.desc&limit=1000",{headers})
   ]);
@@ -563,3 +581,25 @@ document.addEventListener("click",async event=>{
 });
 
 window.nxRefreshDashboard=async function(){if(!nxSession||!nxSession.access_token)throw new Error("Sign in to refresh workspace data.");await nxLoad();const page=document.getElementById("genericTitle")?.textContent;if(page==="Integrations")await nxRenderDataPage("integrations");if(page==="Alerts")await nxRenderDataPage("alerts");};
+
+document.getElementById("nxWorkspaceSelect")?.addEventListener("change",async event=>{
+ const next=event.target.value;if(!next||next===nxWorkspaceId)return;
+ nxWorkspaceId=next;try{localStorage.setItem("nx_active_workspace",next);}catch(e){}
+ try{await nxLoad();if(document.getElementById("genericTitle").textContent==="Integrations")await nxRenderDataPage("integrations");nxShow("Workspace switched.");}
+ catch(error){nxShow(error.message||"Could not switch workspace.");}
+});
+document.getElementById("nxCreateWorkspace")?.addEventListener("click",async()=>{
+ const name=window.prompt("Enter a name for the new workspace:");
+ if(name===null)return;
+ if(name.trim().length<2){nxShow("Workspace name must contain at least 2 characters.");return;}
+ const button=document.getElementById("nxCreateWorkspace");button.disabled=true;
+ try{
+  await nxFresh();
+  const response=await fetch(NX_URL+"/rest/v1/rpc/create_workspace",{method:"POST",headers:nxHeaders(nxSession.access_token),body:JSON.stringify({p_name:name.trim()})});
+  const data=await response.json().catch(()=>null);
+  if(!response.ok)throw new Error(data?.message||"Workspace creation failed.");
+  nxWorkspaceId=data;try{localStorage.setItem("nx_active_workspace",data);}catch(e){}
+  await nxLoad();nxShow("Workspace created.");
+ }catch(error){nxShow(error.message||"Workspace creation failed.");}
+ finally{button.disabled=false;}
+});

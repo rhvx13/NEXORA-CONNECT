@@ -60,7 +60,17 @@ union all
 select
   'security_definer_client_execute',
   proname,
-  case when not anon_execute and not authenticated_execute then 'PASS' else 'FAIL' end,
+  case
+    when not anon_execute and not authenticated_execute then 'PASS'
+    -- Reviewed allowlist: the multi-workspace migration adds three SECURITY DEFINER
+    -- functions that RLS policies and the create-workspace RPC need for the
+    -- authenticated role. They pass only when anon is denied and search_path is pinned.
+    when not anon_execute
+      and proname in ('create_workspace', 'is_workspace_member', 'has_workspace_role')
+      and position('search_path=' in coalesce(array_to_string(proconfig, ','), '')) > 0
+    then 'PASS'
+    else 'FAIL'
+  end,
   'anon execute=' || anon_execute
   || '; authenticated execute=' || authenticated_execute
   || '; function settings=' || coalesce(array_to_string(proconfig, ','), '(none)')

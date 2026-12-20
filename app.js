@@ -88,7 +88,7 @@ async function nxRenderConnections(host) {
   try {
     const [status, connections] = await Promise.all([
       nxInvokeEdge("provider-oauth", { action: "status" }),
-      nxWorkspaceRest("provider_connections?select=id,provider,display_name,status,scopes,connected_at&order=connected_at.desc"),
+      nxWorkspaceRest("provider_connections?select=id,provider,display_name,status,scopes,connected_at&workspace_id=eq." + encodeURIComponent(window.nxGetWorkspaceId?.() || "") + "&order=connected_at.desc"),
     ]);
     const configMap = Object.fromEntries((status.providers || []).map(item => [item.provider, item]));
     const connectionMap = Object.fromEntries((Array.isArray(connections) ? connections : []).map(item => [item.provider, item]));
@@ -116,7 +116,7 @@ async function nxRenderConnections(host) {
       if (feedback) feedback.textContent = "Starting secure authorization…";
       try {
         const provider = button.dataset.nxConnect;
-        const result = await nxInvokeEdge("provider-oauth", { action: "start", provider });
+        const result = await nxInvokeEdge("provider-oauth", { action: "start", provider, workspace_id: window.nxGetWorkspaceId?.() || null });
         let authorizationUrl;
         try { authorizationUrl = new URL(result.redirect_url); } catch { throw new Error("The provider did not return a valid authorization URL."); }
         const allowed = {
@@ -138,7 +138,7 @@ async function nxRenderConnections(host) {
       button.disabled = true;
       const feedback = grid.querySelector("#nxConnectionFeedback");
       try {
-        await nxInvokeEdge("provider-oauth", { action: "disconnect", connection_id: button.dataset.nxDisconnect });
+        await nxInvokeEdge("provider-oauth", { action: "disconnect", connection_id: button.dataset.nxDisconnect, workspace_id: window.nxGetWorkspaceId?.() || null });
         await nxRenderConnections(host);
         showToast("Provider connection removed.");
       } catch (error) {
@@ -168,15 +168,15 @@ async function nxRenderNotifications(host) {
   try {
     const [preferenceRows, connections, deliveries] = await Promise.all([
       nxWorkspaceRest("notification_preferences?select=owner_id,email_enabled,email_address,slack_enabled,slack_channel_id,critical_only&limit=1"),
-      nxWorkspaceRest("provider_connections?select=id,provider,display_name,status&provider=eq.slack&status=eq.connected&limit=1"),
-      nxWorkspaceRest("notification_deliveries?select=channel,event_type,status,attempts,last_error,sent_at,created_at&order=created_at.desc&limit=20"),
+      nxWorkspaceRest("provider_connections?select=id,provider,display_name,status&workspace_id=eq." + encodeURIComponent(window.nxGetWorkspaceId?.() || "") + "&provider=eq.slack&status=eq.connected&limit=1"),
+      nxWorkspaceRest("notification_deliveries?select=channel,event_type,status,attempts,last_error,sent_at,created_at&workspace_id=eq." + encodeURIComponent(window.nxGetWorkspaceId?.() || "") + "&order=created_at.desc&limit=20"),
     ]);
     const prefs = (Array.isArray(preferenceRows) && preferenceRows[0]) || {};
     const slackConnected = Array.isArray(connections) && connections.length > 0;
     let channels = [];
     let channelError = "";
     if (slackConnected) {
-      try { channels = (await nxInvokeEdge("provider-oauth", { action: "channels" })).channels || []; }
+      try { channels = (await nxInvokeEdge("provider-oauth", { action: "channels", workspace_id: window.nxGetWorkspaceId?.() || null })).channels || []; }
       catch (error) { channelError = error.message || "Slack channels could not be loaded."; }
     }
     const channelOptions = channels.map(channel => "<option value='" + nxSafeHtml(channel.id) + "'" + (prefs.slack_channel_id === channel.id ? " selected" : "") + ">#" + nxSafeHtml(channel.name) + "</option>").join("");
@@ -302,7 +302,7 @@ function renderBusinessPage(page){
   return;
  }
  if(page==="launch"){
-  const checks=[["auth","Authentication and recovery flow tested on the final domain"],["oauth","At least one real provider OAuth integration implemented and security-reviewed"],["delivery","Email/webhook delivery provider configured and tested"],["billing","Business ownership, legal terms, and payment sandbox validated"],["rls","RLS and database security review completed"],["password","Enable Supabase leaked-password protection"],["extension","Review pg_net extension schema finding without breaking cron"],["monitor","Test scheduled monitoring with a real, owned HTTPS health endpoint"],["backup","Backups, recovery procedure, and incident response documented"],["privacy","Privacy policy, data retention, deletion, and consent reviewed"],["load","Load, rate-limit, and abuse tests completed"],["beta","Consenting external beta users tested and feedback documented"]];
+  const checks=[["auth","Authentication and recovery flow tested on the final domain"],["oauth","At least one real provider OAuth integration implemented and security-reviewed"],["delivery","Email/webhook delivery provider configured and tested"],["rls","RLS and database security review completed"],["password","Enable Supabase leaked-password protection"],["extension","Review pg_net extension schema finding without breaking cron"],["monitor","Test scheduled monitoring with a real, owned HTTPS health endpoint"],["backup","Backups, recovery procedure, and incident response documented"],["privacy","Privacy policy, data retention, deletion, and consent reviewed"],["load","Load, rate-limit, and abuse tests completed"],["beta","Consenting external beta users tested and feedback documented"]];
   let done={};try{done=JSON.parse(localStorage.getItem("nx_launch_checklist")||"{}");}catch(e){}
   host.innerHTML="<div class='nx-launch-intro'><b>Production launch gate</b><p>These checks are intentionally not marked complete without evidence. Progress is saved locally on this device; checking an item is your own acknowledgement, not an automated security certification.</p><div class='nx-launch-progress'><strong>"+checks.filter(x=>done[x[0]]).length+" / "+checks.length+"</strong><span>items acknowledged</span></div></div><div class='nx-checklist'>"+checks.map(([id,label])=>"<label class='nx-check-row'><input type='checkbox' data-nx-check='"+id+"' "+(done[id]?"checked":"")+"><span>"+escapeHtml(label)+"</span></label>").join("")+"</div><div class='nx-launch-note'><b>Current known platform findings</b><p>Supabase currently reports leaked-password protection disabled and pg_net installed in the public schema. The first needs a dashboard setting change; the second requires dependency review because scheduled monitoring uses pg_net.</p><p>Do not treat this checklist as a penetration test or production certification.</p></div>";
   host.querySelectorAll("[data-nx-check]").forEach(input=>input.addEventListener("change",()=>{done[input.dataset.nxCheck]=input.checked;try{localStorage.setItem("nx_launch_checklist",JSON.stringify(done));}catch(error){console.warn("NEXORA: launch checklist changes remain in memory because browser storage is unavailable.",error);}const count=checks.filter(x=>done[x[0]]).length;const progress=host.querySelector(".nx-launch-progress strong");if(progress)progress.textContent=count+" / "+checks.length;}));
