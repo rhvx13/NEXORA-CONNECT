@@ -119,6 +119,7 @@ function utf8Base64(value: string): string {
 
 async function signProposal(proposal: unknown, userId: string, workspaceId: string): Promise<string> {
   const secret = env("NEXORA_PROPOSAL_SIGNING_SECRET");
+  if (secret.length < 32) throw new Error("SIGNING_SECRET_TOO_SHORT");
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(secret),
@@ -185,6 +186,7 @@ async function getRepoContext() {
 }
 
 async function generateProposal(prompt: string) {
+  env("NEXORA_GITHUB_TOKEN");
   const apiKey = env("NVIDIA_API_KEY");
   const model = Deno.env.get("NVIDIA_MODEL") || DEFAULT_MODEL;
   const context = await getRepoContext();
@@ -338,6 +340,7 @@ Deno.serve(async (req: Request) => {
     if (message.includes("Missing server configuration")) return json({ error: "AI development secrets are not configured in Supabase yet." }, 503);
     if (message.startsWith("NVIDIA_HTTP_")) return json({ error: "NVIDIA rejected the request. Check the API key, model access, and free endpoint limits." }, 502);
     if (message.startsWith("GITHUB_HTTP_")) return json({ error: "GitHub rejected the repository operation. Check token permissions and repository access." }, 502);
+    if (message === "SIGNING_SECRET_TOO_SHORT") return json({ error: "The proposal signing secret must contain at least 32 characters." }, 503);
     if (message === "WORKSPACE_LOOKUP_FAILED") return json({ error: "Could not verify workspace membership." }, 500);
     console.error("nexora-ai-dev:", message);
     return json({ error: "The development request could not be completed. Check the Edge Function logs." }, 500);
