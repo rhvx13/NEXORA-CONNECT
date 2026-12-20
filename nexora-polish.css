@@ -273,11 +273,11 @@ select,
   .workspace-switch { min-height: 44px; }
   .primary-button, .secondary-button, button.primary-button, button.secondary-button, .auth-button { min-height: 44px; font-size: 13px; padding: 0 14px; }
   .icon-button { width: 40px; height: 40px; min-height: 40px; }
-  .text-button { min-height: 36px; }
+  .text-button { min-height: 44px; }
   .modal input, .modal select, .nx-auth-card input { min-height: 44px; }
   .modal-actions button, .nx-auth-actions button { min-height: 44px; }
-  .help-card a { display: inline-flex; align-items: center; min-height: 36px; }
-  .close-modal, .demo-banner button { min-width: 36px; min-height: 36px; }
+  .help-card a { display: inline-flex; align-items: center; min-height: 44px; }
+  .close-modal, .demo-banner button { min-width: 44px; min-height: 44px; }
 }
 
 /* Empty integration table: hide the wide header and let the empty row fill the card on phones. */
@@ -300,5 +300,5 @@ select,
   .breadcrumb span { display: none; }
   .breadcrumb b { font-size: 13px; }
   .topbar-actions { gap: 4px; }
-  .icon-button { width: 38px; height: 38px; min-height: 38px; }
+  .icon-button { width: 44px; height: 44px; min-height: 44px; }
 }
