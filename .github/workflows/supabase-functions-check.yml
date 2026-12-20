@@ -21,4 +21,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check deployed Edge Function sources
-        run: deno check supabase/functions/provider-oauth/index.ts supabase/functions/notification-dispatch/index.ts supabase/functions/monitor-integrations/index.ts supabase/functions/nexora-ai-dev/index.ts
+        run: deno check supabase/functions/provider-oauth/index.ts supabase/functions/notification-dispatch/index.ts supabase/functions/monitor-integrations/index.ts && deno check --config supabase/functions/nexora-ai-dev/deno.json supabase/functions/nexora-ai-dev/index.ts
