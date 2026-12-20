@@ -9,7 +9,7 @@ NEXORA AI is a supervised development assistant for the existing NEXORA CONNECT 
 - One NVIDIA model for planning and code generation: `nvidia/nemotron-3.5-lightning-30b-a3b`.
 - Supabase Edge Function validates the signed-in user and owner/admin workspace membership.
 - The proposal is signed server-side with HMAC. Editing the proposal in browser storage invalidates the signature.
-- Allowed generated paths are `index.html`, new files under `ai-team/`, `docs/`, and `tests/`.
+- Existing-file edits use exact, unique search/replace matches in `index.html`, `app.js`, and `styles.css`; new files may be added under `ai-team/`, `docs/`, and `tests/`.
 - The approval action creates a separate branch and a **draft** pull request against `main`.
 - No merge, deployment, production database migration, or production Edge Function update is performed.
 - No billing, checkout, subscription, or payment work is included.
@@ -46,11 +46,11 @@ The current function CORS policy allows only the GitHub Pages origin `https://rh
 - The function rejects non-owner/admin workspace members and requests from unexpected browser origins.
 - Proposals are limited to four files and 90,000 characters per file. Paths outside the allowlist are rejected.
 - A per-isolate rate limit allows at most three actions per minute per user. This is a lightweight abuse guard, not a durable global quota.
-- The MVP does not persist proposal history in Supabase. A proposal remains in the current browser session until rejected or approved; the GitHub draft PR becomes the review/audit artifact after approval.
+- The four specialist roles are internal stages performed by one Nemotron model call, not four independent models.\n- The MVP does not persist proposal history in Supabase. A proposal remains in the current browser session until rejected or approved; the GitHub draft PR becomes the review/audit artifact after approval.
 - The function does not run arbitrary shell commands or execute generated code. GitHub Actions performs the repository's normal checks on the draft PR.
 - The model can produce incorrect code. A generated proposal is not proof of correctness, and passing CI is not a security certification.
 - NVIDIA's free prototype endpoint is subject to account access, model availability, rate limits, and service terms. Free access is not unlimited or a production SLA.
-- The MVP deliberately cannot modify Supabase migrations, Edge Functions, GitHub Actions workflows, package manifests, lockfiles, or secret configuration. Those changes require a separate reviewed engineering workflow.
+- The MVP deliberately cannot modify `supabase.js`, Supabase migrations, Edge Functions, GitHub Actions workflows, package manifests, lockfiles, or secret configuration. Those changes require a separate reviewed engineering workflow.
 
 ## Free-tier expectations
 
