@@ -60,3 +60,51 @@
 @media(max-width:760px){.nx-ai-layout{grid-template-columns:1fr}.nx-ai-hero{padding-top:32px}.nx-ai-panel{padding:17px}.nx-ai-review-grid{grid-template-columns:1fr}.nx-ai-actions{flex-direction:column-reverse}.nx-ai-actions button{width:100%}.nx-ai-topbar{align-items:flex-start}.nx-ai-back{font-size:10px}.nx-ai-footer{font-size:8px}}
 
 .nx-ai-note.is-error{color:#a94f45}
+
+/* NEXORA AI conversational interface */
+.nx-ai-page{background:#0b1220;color:#e8edf7;min-height:100vh}
+.nx-ai-shell{max-width:900px;padding-top:18px}
+.nx-ai-topbar{border-color:#263247;padding-bottom:16px}
+.nx-ai-brand{color:#f4f7ff;letter-spacing:.04em}
+.nx-ai-brand b{color:inherit}
+.nx-ai-mark,.nx-ai-avatar{display:grid;place-items:center;background:linear-gradient(145deg,#6b7cff,#22c6b8);color:white}
+.nx-ai-mark{width:36px;height:36px;border-radius:12px}
+.nx-ai-mark svg,.nx-ai-avatar svg{width:25px;height:25px;fill:none;stroke:white;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nx-ai-back{color:#9ba9bf}
+.nx-ai-chat{max-width:760px;margin:38px auto 0}
+.nx-ai-chat-heading{display:flex;align-items:center;gap:13px;margin:0 0 24px}
+.nx-ai-avatar{width:48px;height:48px;border-radius:16px;flex:0 0 48px}
+.nx-ai-chat-heading h1{font:700 25px 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:0 0 3px;color:#f4f7ff}
+.nx-ai-online{display:flex;align-items:center;gap:7px;color:#9ba9bf;font-size:11px}
+.nx-ai-online i{width:7px;height:7px;border-radius:50%;background:#39d6a2;box-shadow:0 0 10px #39d6a277}
+.nx-ai-conversation{display:flex;flex-direction:column;gap:16px;min-height:230px;max-height:48vh;overflow-y:auto;padding:8px 2px 22px}
+.nx-ai-message{display:flex;align-items:flex-start;gap:10px;max-width:90%}
+.nx-ai-user-message{align-self:flex-end;flex-direction:row-reverse}
+.nx-ai-message-avatar{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:10px;background:#202d43;color:#aebdff;font:700 12px 'Space Grotesk',sans-serif}
+.nx-ai-user-message .nx-ai-message-avatar{background:#244e4c;color:#a8f0df}
+.nx-ai-bubble{padding:12px 15px;border:1px solid #27354b;border-radius:4px 15px 15px 15px;background:#151f30;color:#e2e9f4;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.nx-ai-user-message .nx-ai-bubble{background:#263b58;border-color:#344e70;border-radius:15px 4px 15px 15px}
+.nx-ai-composer{padding:12px;border:1px solid #34435b;border-radius:17px;background:#121c2c;box-shadow:0 12px 40px #0003}
+.nx-ai-request textarea,.nx-ai-composer textarea{display:block;width:100%;min-height:60px;max-height:180px;resize:vertical;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:#f1f5fb!important;padding:7px 8px!important;font:13px/1.6 'DM Sans',sans-serif}
+.nx-ai-composer textarea::placeholder{color:#8291a8}
+.nx-ai-composer-bottom{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 0 8px;color:#71819a;font-size:10px}
+.nx-ai-primary{background:linear-gradient(110deg,#6678ff,#2cabb0);color:white;min-height:38px;border-radius:11px;padding:0 15px}
+.nx-ai-primary:hover{filter:brightness(1.12);background:linear-gradient(110deg,#6678ff,#2cabb0)}
+.nx-ai-primary:disabled{opacity:.55}
+.nx-ai-note{color:#8493a9;font-size:11px;min-height:16px}
+.nx-ai-note.is-error{color:#ff9c9c}
+.nx-ai-panel{background:#121c2c;border-color:#2b3a50;color:#e6edf7;box-shadow:0 12px 36px #0002}
+.nx-ai-panel h2,.nx-ai-proposal h3{color:#f1f5fb}
+.nx-ai-proposal h4,.nx-ai-proposal ol,.nx-ai-proposal ul{color:#b6c2d4}
+.nx-ai-step,.nx-ai-role-icon{background:#202e46;color:#aab8ff}
+.nx-ai-review-state{background:#203a39;color:#9ce4d2}
+.nx-ai-file{border-color:#304058}
+.nx-ai-file summary{background:#19263a;color:#d6e2f4}
+.nx-ai-risk{background:#302b22;border-color:#55472e}
+.nx-ai-risk>b{color:#e4c78b}
+.nx-ai-actions{border-color:#2b3a50}
+.nx-ai-secondary{background:#202c40;color:#d5deeb;border-color:#35455d}
+.nx-ai-result p{color:#b6c2d4}
+.nx-ai-footer{display:none}
+.nx-ai-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:600px){.nx-ai-chat{margin-top:25px}.nx-ai-conversation{min-height:190px;max-height:50vh}.nx-ai-message{max-width:96%}.nx-ai-shell{padding-left:14px;padding-right:14px}.nx-ai-chat-heading h1{font-size:22px}}

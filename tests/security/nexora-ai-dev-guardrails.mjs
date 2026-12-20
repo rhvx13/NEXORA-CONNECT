@@ -27,9 +27,12 @@ assert.match(source, /NEXORA_PROPOSAL_SIGNING_SECRET/);
 assert.doesNotMatch(source, /eval\s*\(/);
 assert.doesNotMatch(source, /new Function\s*\(/);
 assert.doesNotMatch(source, /service_role\s*[:=]\s*["'][^"']+/i);
-assert.match(html, /Approve and create draft PR/);
-assert.match(html, /No auto-merge/);
-assert.match(html, /One model, four specialist passes/);
+assert.match(html, /id="nxAiApprove"/);
+assert.match(html, /Approve changes/);
+assert.match(html, /id="nxAiConversation"/);
+assert.match(html, /Message NEXORA AI/);
+assert.doesNotMatch(html, /OpenRouter|One model, four specialist passes|AI Architect|AI Developer/);
+assert.match(html, /draft pull request/i);
 assert.match(script, /window\.confirm/);
 assert.match(script, /sessionStorage/);
 
