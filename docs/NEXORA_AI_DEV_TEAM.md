@@ -27,7 +27,7 @@ The function also reads Supabase's injected `SUPABASE_URL` and publishable-key e
 
 ## Deploying the function (owner action)
 
-The source is at `supabase/functions/nexora-ai-dev/index.ts`. Deploy it as `nexora-ai-dev` with JWT verification enabled. Keep `verify_jwt = true`. Do not disable authentication to fix CORS or authorization errors.
+The source files are `supabase/functions/nexora-ai-dev/index.ts` and `supabase/functions/nexora-ai-dev/deno.json` (the Deno config enables automatic npm dependency resolution). Include both files when deploying the function as `nexora-ai-dev`, with JWT verification enabled. Keep `verify_jwt = true`. Do not disable authentication to fix CORS or authorization errors.
 
 The current function CORS policy allows only the GitHub Pages origin `https://rhvx13.github.io`. If the site hostname changes, update the allowlist in a reviewed code change.
 
