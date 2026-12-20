@@ -8,6 +8,7 @@ const script = fs.readFileSync("ai-team.js", "utf8");
 assert.match(source, /verifyProposal/);
 assert.match(source, /verifyProposal\(proposal, signature, user\.id, workspaceId\)/);
 assert.match(source, /signProposal\(proposal, userId, workspaceId\)/);
+assert.match(source, /signProposal\(proposal, user\.id, workspaceId\)/);
 assert.match(source, /HMAC/);
 assert.match(source, /requireWorkspaceAdmin/);
 assert.match(source, /\["owner", "admin"\]/);
