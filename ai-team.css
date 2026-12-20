@@ -58,3 +58,5 @@
 .nx-ai-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:24px;margin-top:30px;border-top:1px solid #dedfd8;color:#8a948c;font-size:9px;letter-spacing:.08em}
 .hidden{display:none!important}
 @media(max-width:760px){.nx-ai-layout{grid-template-columns:1fr}.nx-ai-hero{padding-top:32px}.nx-ai-panel{padding:17px}.nx-ai-review-grid{grid-template-columns:1fr}.nx-ai-actions{flex-direction:column-reverse}.nx-ai-actions button{width:100%}.nx-ai-topbar{align-items:flex-start}.nx-ai-back{font-size:10px}.nx-ai-footer{font-size:8px}}
+
+.nx-ai-note.is-error{color:#a94f45}
