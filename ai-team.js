@@ -59,7 +59,7 @@ async function callFunction(payload) {
       401: "Your session expired. Sign in again from NEXORA CONNECT.",
       403: "Only a workspace owner or admin can use the development team.",
       429: "The free request limit was reached. Wait a moment and try again.",
-      503: "OpenRouter or GitHub secrets are not configured yet. Follow the setup guide."
+      503: "The AI service is temporarily unavailable. Please try again later."
     };
     throw new Error(messages[response.status] || data.error || "The AI service could not complete the request.");
   }
@@ -121,6 +121,13 @@ $("nxAiPrompt").addEventListener("input", () => {
   $("nxAiCount").textContent = $("nxAiPrompt").value.length + " / 4000";
 });
 
+$("nxAiPrompt").addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    $("nxAiGenerate").click();
+  }
+});
+
 $("nxAiGenerate").addEventListener("click", async () => {
   const prompt = $("nxAiPrompt").value.trim();
   if (prompt.length < 20) {
@@ -134,7 +141,7 @@ $("nxAiGenerate").addEventListener("click", async () => {
   $("nxAiCount").textContent = "0 / 4000";
   const button = $("nxAiGenerate");
   button.disabled = true;
-  button.textContent = "Planning and generating…";
+  button.innerHTML = "<span>Thinking…</span>";
   setMessage("NEXORA AI is thinking…", false);
   try {
     const data = await callFunction({ action: "propose", workspace_id: context.workspaceId, prompt });
