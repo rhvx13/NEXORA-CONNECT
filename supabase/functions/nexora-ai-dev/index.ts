@@ -87,7 +87,7 @@ function validateProposal(proposal: any) {
   if (typeof proposal.summary !== "string" || proposal.summary.length < 3 || proposal.summary.length > 180) throw new Error("INVALID_PROPOSAL");
   if (!Array.isArray(proposal.files) || proposal.files.length < 1 || proposal.files.length > MAX_FILES) throw new Error("INVALID_PROPOSAL");
   for (const file of proposal.files) {
-    if (!file || !allowedPath(file.path) || typeof file.content !== "string" || file.content.length > MAX_FILE_BYTES) throw new Error("INVALID_FILE");
+    if (!file || !allowedPath(file.path) || typeof file.content !== "string" || new TextEncoder().encode(file.content).length > MAX_FILE_BYTES) throw new Error("INVALID_FILE");
   }
   if (!Array.isArray(proposal.plan) || !Array.isArray(proposal.tests) || !Array.isArray(proposal.risks)) throw new Error("INVALID_PROPOSAL");
 }
@@ -102,7 +102,7 @@ function utf8Base64(value: string): string {
   return btoa(binary);
 }
 
-async function signProposal(proposal: unknown): Promise<string> {
+async function signProposal(proposal: unknown, userId: string, workspaceId: string): Promise<string> {
   const secret = env("NEXORA_PROPOSAL_SIGNING_SECRET");
   const key = await crypto.subtle.importKey(
     "raw",
@@ -111,7 +111,7 @@ async function signProposal(proposal: unknown): Promise<string> {
     false,
     ["sign"]
   );
-  const bytes = new TextEncoder().encode(JSON.stringify(proposal));
+  const bytes = new TextEncoder().encode(JSON.stringify({ user_id: userId, workspace_id: workspaceId, proposal }));
   const signature = await crypto.subtle.sign("HMAC", key, bytes);
   return Array.from(new Uint8Array(signature)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -283,7 +283,7 @@ Deno.serve(async (req: Request) => {
       const proposal = body?.proposal;
       const signature = String(body?.signature || "");
       validateProposal(proposal);
-      if (!await verifyProposal(proposal, signature)) return json({ error: "Proposal signature is invalid. Generate a new proposal and review it again." }, 400);
+      if (!await verifyProposal(proposal, signature, user.id, workspaceId)) return json({ error: "Proposal signature is invalid. Generate a new proposal and review it again." }, 400);
       const result = await createDraftPullRequest(proposal);
       return json(result);
     }
