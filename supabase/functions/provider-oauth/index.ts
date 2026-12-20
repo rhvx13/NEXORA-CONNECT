@@ -276,7 +276,15 @@ Deno.serve(async (req: Request) => {
       return json({ redirect_url: authUrl.toString() });
     }
     if (action === "channels") {
-      const connectionRows = await rest("provider_connections?select=id,owner_id,provider&owner_id=eq." + encodeURIComponent(user.id) + "&provider=eq.slack&status=eq.connected&limit=1");
+      const workspaceId = String(body.workspace_id ?? "");
+      let connectionRows;
+      if (workspaceId) {
+        const membership = await rest("workspace_members?select=workspace_id&workspace_id=eq." + encodeURIComponent(workspaceId) + "&user_id=eq." + encodeURIComponent(user.id) + "&limit=1");
+        if (!Array.isArray(membership) || !membership.length) return json({ error: "You are not a member of this workspace." }, 403);
+        connectionRows = await rest("provider_connections?select=id,owner_id,provider&workspace_id=eq." + encodeURIComponent(workspaceId) + "&provider=eq.slack&status=eq.connected&limit=1");
+      } else {
+        connectionRows = await rest("provider_connections?select=id,owner_id,provider&owner_id=eq." + encodeURIComponent(user.id) + "&provider=eq.slack&status=eq.connected&limit=1");
+      }
       const connection = Array.isArray(connectionRows) ? connectionRows[0] : null;
       if (!connection) return json({ error: "Connect Slack before selecting a notification channel." }, 409);
       const credentials = await rest("provider_credentials?select=access_token_ciphertext,access_token_iv,refresh_token_ciphertext,refresh_token_iv,token_expires_at&connection_id=eq." + encodeURIComponent(connection.id) + "&limit=1");
@@ -291,12 +299,25 @@ Deno.serve(async (req: Request) => {
     }
     if (action === "disconnect") {
       const connectionId = String(body.connection_id ?? "");
+      const workspaceId = String(body.workspace_id ?? "");
       if (!/^[0-9a-f-]{36}$/i.test(connectionId)) return json({ error: "A valid connection ID is required." }, 400);
-      const rows = await rest("provider_connections?select=id,provider&owner_id=eq." + encodeURIComponent(user.id) + "&id=eq." + encodeURIComponent(connectionId) + "&limit=1");
+      let rows;
+      if (workspaceId) {
+        const membership = await rest("workspace_members?select=workspace_id,role&workspace_id=eq." + encodeURIComponent(workspaceId) + "&user_id=eq." + encodeURIComponent(user.id) + "&limit=1");
+        const member = Array.isArray(membership) ? membership[0] : null;
+        if (!member) return json({ error: "You are not a member of this workspace." }, 403);
+        rows = await rest("provider_connections?select=id,provider,owner_id&workspace_id=eq." + encodeURIComponent(workspaceId) + "&id=eq." + encodeURIComponent(connectionId) + "&limit=1");
+        const found = Array.isArray(rows) ? rows[0] : null;
+        if (!found) return json({ error: "Connection not found." }, 404);
+        const mayDisconnect = member.role === "owner" || member.role === "admin" || found.owner_id === user.id;
+        if (!mayDisconnect) return json({ error: "Only a workspace owner, an admin, or the member who connected this provider can disconnect it." }, 403);
+      } else {
+        rows = await rest("provider_connections?select=id,provider&owner_id=eq." + encodeURIComponent(user.id) + "&id=eq." + encodeURIComponent(connectionId) + "&limit=1");
+      }
       const connection = Array.isArray(rows) ? rows[0] : null;
       if (!connection) return json({ error: "Connection not found." }, 404);
-      await rest("provider_credentials?owner_id=eq." + encodeURIComponent(user.id) + "&connection_id=eq." + encodeURIComponent(connectionId), { method: "DELETE" });
-      await rest("provider_connections?owner_id=eq." + encodeURIComponent(user.id) + "&id=eq." + encodeURIComponent(connectionId), { method: "DELETE" });
+      await rest("provider_credentials?connection_id=eq." + encodeURIComponent(connectionId), { method: "DELETE" });
+      await rest("provider_connections?id=eq." + encodeURIComponent(connectionId), { method: "DELETE" });
       return json({ ok: true });
     }
     return json({ error: "Unknown action." }, 400);

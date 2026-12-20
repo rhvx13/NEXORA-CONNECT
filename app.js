@@ -138,7 +138,7 @@ async function nxRenderConnections(host) {
       button.disabled = true;
       const feedback = grid.querySelector("#nxConnectionFeedback");
       try {
-        await nxInvokeEdge("provider-oauth", { action: "disconnect", connection_id: button.dataset.nxDisconnect });
+        await nxInvokeEdge("provider-oauth", { action: "disconnect", connection_id: button.dataset.nxDisconnect, workspace_id: window.nxGetWorkspaceId?.() || null });
         await nxRenderConnections(host);
         showToast("Provider connection removed.");
       } catch (error) {
@@ -176,7 +176,7 @@ async function nxRenderNotifications(host) {
     let channels = [];
     let channelError = "";
     if (slackConnected) {
-      try { channels = (await nxInvokeEdge("provider-oauth", { action: "channels" })).channels || []; }
+      try { channels = (await nxInvokeEdge("provider-oauth", { action: "channels", workspace_id: window.nxGetWorkspaceId?.() || null })).channels || []; }
       catch (error) { channelError = error.message || "Slack channels could not be loaded."; }
     }
     const channelOptions = channels.map(channel => "<option value='" + nxSafeHtml(channel.id) + "'" + (prefs.slack_channel_id === channel.id ? " selected" : "") + ">#" + nxSafeHtml(channel.name) + "</option>").join("");

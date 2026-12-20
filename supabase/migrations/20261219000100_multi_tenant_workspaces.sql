@@ -74,6 +74,9 @@ from public.workspaces w where w.created_by=d.owner_id and d.workspace_id is nul
 alter table public.integrations alter column workspace_id set not null;
 alter table public.provider_connections alter column workspace_id set not null;
 alter table public.provider_oauth_states alter column workspace_id set not null;
+-- Replace the old per-user uniqueness with per-workspace uniqueness so one user can
+-- connect the same provider in several workspaces without overwriting another workspace's row.
+alter table public.provider_connections drop constraint if exists provider_connections_owner_id_provider_key;
 create unique index if not exists provider_connections_workspace_provider_uidx
   on public.provider_connections(workspace_id,provider);
 
