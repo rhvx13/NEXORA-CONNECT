@@ -6,7 +6,7 @@ const source = fs.readFileSync(functionPath, "utf8");
 const html = fs.readFileSync("ai-team.html", "utf8");
 const script = fs.readFileSync("ai-team.js", "utf8");
 
-assert.match(source, /verifyProposal/);
+assert.match(source, /verifyProposal/);\nassert.match(source, /verifyProposal\\(proposal, signature, user.id, workspaceId\\)/);\nassert.match(source, /signProposal\\(proposal, userId, workspaceId\\)/);
 assert.match(source, /HMAC/);
 assert.match(source, /requireWorkspaceAdmin/);
 assert.match(source, /\["owner", "admin"\]/);
@@ -26,7 +26,7 @@ assert.doesNotMatch(source, /eval\s*\(/);
 assert.doesNotMatch(source, /new Function\s*\(/);
 assert.doesNotMatch(source, /service_role\s*[:=]\s*["'][^"']+/i);
 assert.match(html, /Approve and create draft PR/);
-assert.match(html, /No auto-merge/);
+assert.match(html, /No auto-merge/);\nassert.match(html, /One model, four specialist passes/);
 assert.match(script, /window\.confirm/);
 assert.match(script, /sessionStorage/);
 
