@@ -88,7 +88,7 @@ async function nxRenderConnections(host) {
   try {
     const [status, connections] = await Promise.all([
       nxInvokeEdge("provider-oauth", { action: "status" }),
-      nxWorkspaceRest("provider_connections?select=id,provider,display_name,status,scopes,connected_at&order=connected_at.desc"),
+      nxWorkspaceRest("provider_connections?select=id,provider,display_name,status,scopes,connected_at&workspace_id=eq." + encodeURIComponent(window.nxGetWorkspaceId?.() || "") + "&order=connected_at.desc"),
     ]);
     const configMap = Object.fromEntries((status.providers || []).map(item => [item.provider, item]));
     const connectionMap = Object.fromEntries((Array.isArray(connections) ? connections : []).map(item => [item.provider, item]));
@@ -168,8 +168,8 @@ async function nxRenderNotifications(host) {
   try {
     const [preferenceRows, connections, deliveries] = await Promise.all([
       nxWorkspaceRest("notification_preferences?select=owner_id,email_enabled,email_address,slack_enabled,slack_channel_id,critical_only&limit=1"),
-      nxWorkspaceRest("provider_connections?select=id,provider,display_name,status&provider=eq.slack&status=eq.connected&limit=1"),
-      nxWorkspaceRest("notification_deliveries?select=channel,event_type,status,attempts,last_error,sent_at,created_at&order=created_at.desc&limit=20"),
+      nxWorkspaceRest("provider_connections?select=id,provider,display_name,status&workspace_id=eq." + encodeURIComponent(window.nxGetWorkspaceId?.() || "") + "&provider=eq.slack&status=eq.connected&limit=1"),
+      nxWorkspaceRest("notification_deliveries?select=channel,event_type,status,attempts,last_error,sent_at,created_at&workspace_id=eq." + encodeURIComponent(window.nxGetWorkspaceId?.() || "") + "&order=created_at.desc&limit=20"),
     ]);
     const prefs = (Array.isArray(preferenceRows) && preferenceRows[0]) || {};
     const slackConnected = Array.isArray(connections) && connections.length > 0;
