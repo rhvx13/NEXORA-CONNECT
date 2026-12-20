@@ -167,3 +167,75 @@ GitHub Actions deployment run #140 completed successfully on 2026-12-14 for comm
 - Static CSP and referrer policy are now present in the QA branch. Browser sessions still use localStorage, and DNS rebinding/TOCTOU remains a monitoring launch blocker.
 - On commit `601ca76df8718593c0c0433d3b85d884f86b9a9a`, GitHub Actions passed PR validation, Edge Function type checks, and Playwright desktop Chromium, Firefox, WebKit, and mobile Chromium. Later CSP/test/documentation changes are being revalidated separately.
 - PR #43 remains open and unmerged. No QA Edge Functions have been deployed. Billing/payment work remains deferred.
+
+## Security and hardening review — 2026-12-20
+
+### Supabase browser key
+
+- The browser uses the project publishable key (`sb_publishable_...`) directly. The old `window.fetch` key-swap patch and the legacy anon JWT were removed; signup, sign-in, token refresh, workspace list and integrations list all work with the publishable key alone.
+- The publishable key is public by design. Never add a `sb_secret_...` key, a service-role key, or provider secrets to this repository. Static checks in `tests/security/client-secrets.mjs` and `scripts/smoke-check.mjs` reject such markers.
+
+### Row Level Security (verified live on 2026-12-20)
+
+- RLS is enabled on `workspaces`, `integrations`, `integration_checks`, `integration_events`, `integration_alerts` (and the other application tables).
+- Workspace policies use `is_workspace_member()` / `has_workspace_role()` for the signed-in user.
+- Four legacy owner-only policies were too broad: they matched `owner_id` without checking workspace membership. `supabase/migrations/20261220000200_workspace_scoped_rls_policies.sql` drops them so every policy on these five tables is workspace-scoped. **That migration is not applied yet** — apply it after review.
+- `workspaces` intentionally has no client `INSERT` policy; workspaces are created through the `create_workspace` RPC.
+- Writes to `integration_checks`, `integration_events` and `integration_alerts` are done by server-side workers with the service role; signed-in users only need `SELECT` through their workspace.
+- Note: `permission_mappings`, `notification_preferences` and `notification_deliveries` still carry legacy `owner_id`-only policies. They are outside the five-table scope of this review and need the same workspace-scoped cleanup in a follow-up.
+
+### HTML injection review
+
+- All values from the database or from users (integration names, provider labels, messages, URLs, channel names, emails, delivery errors) pass through `nxEscape()` or are set with `textContent`.
+- Inline event handlers (`onclick=`) were replaced with delegated `data-*` listeners; CSP already blocks inline scripts.
+- Inline `style=` attributes were replaced with CSS classes or CSSOM property writes, so `style-src` no longer needs `'unsafe-inline'`.
+
+### Content Security Policy
+
+- `index.html` keeps the CSP meta tag with `default-src 'self'`, `script-src 'self'`, `object-src 'none'`, `base-uri 'self'`, and now `style-src 'self' https://fonts.googleapis.com` (no `'unsafe-inline'`).
+- `frame-ancestors` cannot be set in a `<meta>` CSP tag, and GitHub Pages does not send custom response headers. If clickjacking protection matters, put the site behind Cloudflare (Transform Rules / Response Header Modification) or Netlify (`_headers`) and send `Content-Security-Policy: frame-ancestors 'none'` as an HTTP header.
+
+### Session storage XSS tradeoff
+
+- The Supabase Auth session (access and refresh tokens) is kept in `localStorage` so users stay signed in across reloads. Any successful XSS on the origin could read it. An HttpOnly cookie session needs a server-side session endpoint, which a static GitHub Pages site cannot provide. No token is logged to the console.
+
+## Project structure and local commands
+
+- `index.html` — single page shell. Local CSS, JS and favicon links share one content hash (`?v=<hash>`).
+- `styles.css` — single merged stylesheet (base layout, theme layers, Studio theme, polish and cross-browser rules, in that cascade order).
+- `supabase.js` — Supabase Auth session, workspace loading, data pages, Schema Lab, error helpers.
+- `app.js` — navigation, modal/forms, data pages for connections/notifications/plans/launch, hash routing, and optional UI enhancements (sounds, motion, empty-state illustrations).
+- `scripts/update-version.mjs` (`npm run version`) — recomputes the content hash and stamps every `?v=` reference in `index.html`. Run it after changing `styles.css`, `supabase.js`, `app.js` or `favicon.svg`.
+- `scripts/smoke-check.mjs` — static integrity checks (IDs, labels, resources, CSP).
+- `npm run test:security` — checks browser files for server-only secret markers and Edge Function guards.
+- `npm run test:e2e` — Playwright tests on 9 projects (Chrome, Firefox, Safari/WebKit, Edge, Pixel, iPhone, phone landscape, Chromium tablet, WebKit tablet).
+
+Run the site locally:
+
+```
+cd site
+python3 -m http.server 4173 --bind 127.0.0.1
+# open http://127.0.0.1:4173/
+node scripts/smoke-check.mjs
+npm run test:security
+npm run test:e2e
+```
+
+Note: the smoke test (`tests/e2e/smoke.spec.mjs`) mocks Supabase with `page.route`, so it needs no credentials and does not touch the live database. It loads the page, opens the auth dialog, signs in, adds an integration with an HTTPS health endpoint, and asserts there are no console errors, page errors or CSP violations. It does not prove real Supabase credentials, RLS or provider OAuth; check those with a real test account on the live site.
+
+## Manual test checklist
+
+1. **Sign up / sign in**: choose Sign in, create an account with an email you control, confirm it if Supabase requests it, sign in. No "Invalid API key" error appears.
+2. **Session**: reload the page; the email and workspace selector stay visible. Sign out; demo mode returns and the session is gone.
+3. **Add integration**: signed in, choose Add integration, enter a name and a public HTTPS health endpoint, save. The row appears in Overview and on Integrations.
+4. **Endpoint validation**: try `http://`, `localhost`, an IP address, a non-443 port, or a URL with query credentials; the save is rejected with a clear message.
+5. **Edit / delete**: Edit loads saved values and saves changes; Delete asks for confirmation and removes the row (audit entry remains).
+6. **Run check**: Run check shows "Running endpoint check…" and then a status/latency toast or a clear error.
+7. **Workspace**: after sign-in, the sidebar shows the active workspace name. Switching workspace reloads data. Creating a workspace asks for a name.
+8. **All 13 sidebar pages**: Overview, Integrations, API Tests, Security review, Events, Alerts, Permissions, Schema Lab, Audit log, External connections, Notifications, Plans & billing, Launch checklist open with real states (signed-out pages ask for sign-in; no fake records).
+9. **Demo / prototype labels**: footer shows "Demo platform · Prototype v0.1", the workspace button shows the demo plan when signed out, and the Add integration dialog states that email alerts are not configured.
+10. **Permissions**: add, edit and delete a permission mapping for an integration; the form validates the name and reloads the list.
+11. **Schema Lab**: Validate JSON works locally with an example and an invalid sample; Reset example restores defaults.
+12. **Error handling**: with DevTools offline, saving/refreshing shows a friendly connection message; an expired/invalid session returns you to sign-in (no silent failure).
+13. **Console and CSP**: DevTools console shows no errors and no "Refused to apply inline style/script" CSP messages while browsing every page.
+14. **Mobile**: at phone width the menu button opens and closes the sidebar; at 360px no page scrolls sideways.
