@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "test:e2e": "playwright test",
-    "test:security": "node tests/security/client-secrets.mjs",
-    "version": "node scripts/update-version.mjs"
+    "test:security": "node tests/security/client-secrets.mjs && node tests/security/nexora-ai-dev-guardrails.mjs",
+    "version": "node scripts/update-version.mjs",
+    "test:ai-team": "node tests/security/nexora-ai-dev-guardrails.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"

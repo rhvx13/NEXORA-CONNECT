@@ -28,6 +28,8 @@ jobs:
       - name: Run static application integrity checks
         run: node scripts/smoke-check.mjs
       - name: Run security regression assertions
-        run: node tests/security/client-secrets.mjs
+        run: |
+          node tests/security/client-secrets.mjs
+          node tests/security/nexora-ai-dev-guardrails.mjs
       - name: Check patch whitespace
         run: git diff --check origin/main...HEAD

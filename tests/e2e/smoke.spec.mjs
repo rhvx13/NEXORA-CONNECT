@@ -94,7 +94,11 @@ test("smoke: sign in, add an HTTPS integration, no console or CSP errors", async
 
   await page.locator("#addIntegrationBtn").click();
   await page.locator("#integrationName").fill("Smoke Health Check");
-  await page.locator("#integrationEndpoint").fill("https://httpbin.org/status/200");
+  const endpointInput = page.locator("#integrationEndpoint");
+  await endpointInput.click();
+  await endpointInput.fill("https://httpbin.org/status/200");
+  await expect(page.locator("#integrationName")).toHaveValue("Smoke Health Check");
+  await expect(endpointInput).toHaveValue("https://httpbin.org/status/200");
   await page.locator("#integrationForm button[type=submit]").click();
 
   await expect(page.locator("#integrationRows")).toContainText("Smoke Health Check");
