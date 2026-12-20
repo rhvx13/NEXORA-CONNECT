@@ -7,7 +7,7 @@ const toast=document.getElementById("toast");
 let toastTimer;
 let modalReturnFocus=null;
 function renderEmptyState(){
-  rows.innerHTML="<tr><td colspan='6' style='text-align:center;padding:24px;color:#8b9ab0'>No integrations saved yet. Sign in and add your first connector.</td></tr>";
+  rows.innerHTML="<tr class='empty-row'><td colspan='6' style='text-align:center;padding:24px'>No integrations saved yet. Sign in and add your first connector.</td></tr>";
   activityList.innerHTML="<div class='activity-item'><span class='activity-icon'>i</span><div class='activity-copy'><b>No events recorded yet</b><p>Sign in to view activity recorded in your workspace.</p></div></div>";
   document.getElementById("metricTotal").textContent="00";
   document.getElementById("metricHealthy").textContent="00";
