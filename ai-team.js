@@ -72,17 +72,27 @@ function showProposal(proposal, signature) {
   renderList("nxAiRisks", proposal.risks, "No additional risks were reported; review the diff carefully.");
   const files = $("nxAiFiles");
   files.replaceChildren();
+  (proposal.edits || []).forEach((edit) => {
+    const details = document.createElement("details");
+    details.className = "nx-ai-file";
+    const summary = document.createElement("summary");
+    summary.textContent = edit.path + " — " + (edit.purpose || "Existing-file edit");
+    const pre = document.createElement("pre");
+    pre.textContent = "EXACT MATCH TO REPLACE:\n" + edit.search + "\n\nPROPOSED REPLACEMENT:\n" + edit.replace;
+    details.append(summary, pre);
+    files.appendChild(details);
+  });
   (proposal.files || []).forEach((file) => {
     const details = document.createElement("details");
     details.className = "nx-ai-file";
     const summary = document.createElement("summary");
-    summary.textContent = file.path + " — " + (file.purpose || "Proposed change");
+    summary.textContent = file.path + " — " + (file.purpose || "New file");
     const pre = document.createElement("pre");
-    pre.textContent = file.content;
+    pre.textContent = "NEW FILE CONTENT:\n" + file.content;
     details.append(summary, pre);
     files.appendChild(details);
   });
-  $("nxAiFileCount").textContent = String((proposal.files || []).length) + " file(s)";
+  $("nxAiFileCount").textContent = String((proposal.edits || []).length) + " edit(s) · " + String((proposal.files || []).length) + " new file(s)";
   $("nxAiProposal").classList.remove("hidden");
   $("nxAiResult").classList.add("hidden");
   try { sessionStorage.setItem(NX_AI_STORAGE, JSON.stringify({ proposal, signature })); } catch (_) {}
