@@ -119,8 +119,8 @@ async function signProposal(proposal: unknown, userId: string, workspaceId: stri
   return Array.from(new Uint8Array(signature)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function verifyProposal(proposal: unknown, signature: string): Promise<boolean> {
-  const expected = await signProposal(proposal);
+async function verifyProposal(proposal: unknown, signature: string, userId: string, workspaceId: string): Promise<boolean> {
+  const expected = await signProposal(proposal, userId, workspaceId);
   if (expected.length !== signature.length) return false;
   let mismatch = 0;
   for (let i = 0; i < expected.length; i++) mismatch |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
