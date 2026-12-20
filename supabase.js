@@ -81,7 +81,7 @@ async function nxLoad(){
   const action=x.base_url?"<button class='secondary-button nx-check-integration' type='button' data-check-id='"+nxEscape(x.id)+"'>Run check</button>":"<span class='status off'>Add endpoint</span>";
   const monitoring=x.monitor_enabled?"<span class='status ok'>Active · "+Number(x.monitor_interval_minutes||15)+"m</span>":"<span class='status off'>Paused</span>";
   return "<tr><td><div class='service-cell'><span class='service-logo blue'>"+nxEscape(String(x.name||"?").slice(0,1))+"</span><span>"+nxEscape(x.name)+"</span></div></td><td><span class='status "+cls+"'>"+label+"</span></td><td>"+nxEscape(last)+"</td><td>"+(eventCounts[x.id]||0)+"</td><td>"+monitoring+"</td><td>"+action+" <button class='secondary-button nx-edit-integration' type='button' data-edit-id='"+nxEscape(x.id)+"'>Edit</button> <button class='nx-delete-integration secondary-button' type='button' data-id='"+nxEscape(x.id)+"'>Delete</button></td></tr>";
- }).join("")||"<tr><td colspan='6' style='text-align:center;padding:24px;color:#8795aa'>No integrations saved yet. Add your first connector.</td></tr>";
+ }).join("")||"<tr><td colspan='6' class='table-empty-cell is-muted'>No integrations saved yet. Add your first connector.</td></tr>";
  const setupPanel=document.querySelector(".checklist-panel");
  if(setupPanel){
   const hasIntegrations=data.length>0;
@@ -137,7 +137,16 @@ async function nxLoad(){
    else{
     const days=[];for(let n=6;n>=0;n--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n);const key=d.toDateString();const rows=checks.filter(c=>new Date(c.checked_at).toDateString()===key);const good=rows.filter(c=>c.status==="healthy").length;days.push({label:d.toLocaleDateString(undefined,{weekday:"short"}),count:rows.length,rate:rows.length?Math.round(good/rows.length*100):0});}
     chart.className="nx-uptime-chart";
-    chart.innerHTML=days.map(d=>"<div class='nx-uptime-day' title='"+d.label+": "+(d.count?d.rate+"% healthy across "+d.count+" checks":"No checks")+"'><div class='nx-uptime-track'><span style='height:"+(d.count?Math.max(6,d.rate):3)+"%'></span></div><small>"+d.label+"</small></div>").join("");
+    chart.textContent="";
+    days.forEach(d=>{
+     const day=document.createElement("div");day.className="nx-uptime-day";
+     day.title=d.label+": "+(d.count?d.rate+"% healthy across "+d.count+" checks":"No checks");
+     const track=document.createElement("div");track.className="nx-uptime-track";
+     const bar=document.createElement("span");bar.style.height=(d.count?Math.max(6,d.rate):3)+"%";
+     track.appendChild(bar);
+     const dayLabel=document.createElement("small");dayLabel.textContent=d.label;
+     day.appendChild(track);day.appendChild(dayLabel);chart.appendChild(day);
+    });
    }
   }
   const note=panel.querySelector(".chart-note");if(note)note.innerHTML="<span>"+(checks.length>=1000?"Based on the latest 1,000 recorded checks in the last 7 days; older checks may be omitted. ":"Based on recorded checks in the last 7 days. ")+"No synthetic data.</span>";
@@ -264,7 +273,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
 async function nxRenderDataPage(page){
   const host=document.getElementById("genericContent");if(!host)return;
   if(page==="schema"){nxRenderSchemaLab(host);return;}
-  if(!nxSession||!nxSession.access_token){host.innerHTML="<div class='empty-state'><div class='empty-icon'>⌘</div><h2>Sign in required</h2><p>Sign in to view your private workspace records.</p><button class='secondary-button' type='button' onclick='document.getElementById(\"nxSignIn\").click()'>Sign in</button></div>";return;}
+  if(!nxSession||!nxSession.access_token){host.innerHTML="<div class='empty-state'><div class='empty-icon'>⌘</div><h2>Sign in required</h2><p>Sign in to view your private workspace records.</p><button class='secondary-button' type='button' data-nx-open-auth>Sign in</button></div>";return;}
   host.innerHTML="<p class='generic-loading'>Loading workspace records…</p>";
   try{
     await nxFresh();
@@ -300,7 +309,7 @@ async function nxRenderDataPage(page){
     const headers=config.columns.map(c=>"<th>"+c[1]+"</th>").join("");
     const body=data.map(row=>"<tr>"+config.columns.map(c=>{const key=c[0];let value=row[key];if(key==="status"&&page==="integrations")value=value==="healthy"?"Operational":value==="degraded"?"Degraded":value==="down"?"Down":"Not checked";else if(key==="monitor_enabled")value=value?"Active":"Paused";else if(key==="monitor_interval_minutes")value=String(value)+" min";else if(key==="first_triggered_at"||key==="resolved_at"||key==="created_at"||key==="checked_at"||key==="expires_at")value=value?new Date(value).toLocaleString():"—";else if(key==="latency_ms")value=value==null?"—":String(value)+" ms";return "<td>"+nxEscape(value==null?"—":typeof value==="object"?JSON.stringify(value):value)+"</td>";}).join("")+(page==="tests"?"<td><button class='secondary-button nx-rerun-test' type='button' data-id='"+nxEscape(row.integration_id)+"'>Run again</button></td>": "")+(page==="permissions"?"<td class='nx-permission-actions'><button class='secondary-button nx-edit-permission' type='button' data-id='"+nxEscape(row.id)+"'>Edit</button> <button class='secondary-button nx-delete-permission' type='button' data-id='"+nxEscape(row.id)+"'>Delete</button></td>":"")+"</tr>").join("");
     host.innerHTML=contractNote+permissionForm+"<div class='generic-table-heading'><h2>"+config.title+"</h2><span>"+data.length+" record(s)</span></div><div class='table-wrap'><table><thead><tr>"+headers+((page==="permissions"||page==="tests")?"<th>Actions</th>":"")+"</tr></thead><tbody>"+body+"</tbody></table></div>";if(page==="permissions"){nxBindPermissionForm();nxBindPermissionActions();}if(page==="tests")nxBindTestActions();
-  }catch(error){host.innerHTML="<div class='empty-state'><h2>Could not load records</h2><p>"+nxEscape(error.message||"Please try again.")+"</p><button class='secondary-button' type='button' onclick='window.nxRenderDataPage("+JSON.stringify(page)+")'>Retry</button></div>";}
+  }catch(error){host.innerHTML="<div class='empty-state'><h2>Could not load records</h2><p>"+nxEscape(error.message||"Please try again.")+"</p><button class='secondary-button' type='button' data-nx-retry-page='"+nxEscape(page)+"'>Retry</button></div>";}
 }
 
 
@@ -550,6 +559,12 @@ window.nxRenderDataPage=nxRenderDataPage;
 
 async function nxRunCheck(id,button){if(!nxSession)return;if(button)button.disabled=true;nxShow("Running endpoint check…");try{await nxFresh();const response=await fetch(NX_URL+"/functions/v1/run-integration-check",{method:"POST",headers:nxHeaders(nxSession.access_token),body:JSON.stringify({integration_id:id})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Endpoint check failed.");await nxLoad();if(document.getElementById("genericTitle").textContent==="Integrations")await nxRenderDataPage("integrations");nxShow("Check "+result.status+" · "+result.latency_ms+" ms");}catch(error){nxShow(error.message||"Could not run endpoint check.");}finally{if(button)button.disabled=false;}}
 document.addEventListener("click",event=>{const button=event.target.closest(".nx-check-integration");if(button)nxRunCheck(button.dataset.checkId,button);});
+document.addEventListener("click",event=>{
+ const openAuth=event.target.closest("[data-nx-open-auth]");
+ if(openAuth){nxOpen();return;}
+ const retry=event.target.closest("[data-nx-retry-page]");
+ if(retry&&retry.dataset.nxRetryPage)nxRenderDataPage(retry.dataset.nxRetryPage);
+});
 
 document.addEventListener("click",async event=>{
  const button=event.target.closest(".nx-edit-integration");

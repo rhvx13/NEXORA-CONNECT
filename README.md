@@ -167,3 +167,34 @@ GitHub Actions deployment run #140 completed successfully on 2026-12-14 for comm
 - Static CSP and referrer policy are now present in the QA branch. Browser sessions still use localStorage, and DNS rebinding/TOCTOU remains a monitoring launch blocker.
 - On commit `601ca76df8718593c0c0433d3b85d884f86b9a9a`, GitHub Actions passed PR validation, Edge Function type checks, and Playwright desktop Chromium, Firefox, WebKit, and mobile Chromium. Later CSP/test/documentation changes are being revalidated separately.
 - PR #43 remains open and unmerged. No QA Edge Functions have been deployed. Billing/payment work remains deferred.
+
+## Security and hardening review — 2026-12-20
+
+### Supabase browser key
+
+- The browser uses the project publishable key (`sb_publishable_...`) directly. The old `window.fetch` key-swap patch and the legacy anon JWT were removed; signup, sign-in, token refresh, workspace list and integrations list all work with the publishable key alone.
+- The publishable key is public by design. Never add a `sb_secret_...` key, a service-role key, or provider secrets to this repository. Static checks in `tests/security/client-secrets.mjs` and `scripts/smoke-check.mjs` reject such markers.
+
+### Row Level Security (verified live on 2026-12-20)
+
+- RLS is enabled on `workspaces`, `integrations`, `integration_checks`, `integration_events`, `integration_alerts` (and the other application tables).
+- Workspace policies use `is_workspace_member()` / `has_workspace_role()` for the signed-in user.
+- Four legacy owner-only policies were too broad: they matched `owner_id` without checking workspace membership. `supabase/migrations/20261220000200_workspace_scoped_rls_policies.sql` drops them so every policy on these five tables is workspace-scoped. **That migration is not applied yet** — apply it after review.
+- `workspaces` intentionally has no client `INSERT` policy; workspaces are created through the `create_workspace` RPC.
+- Writes to `integration_checks`, `integration_events` and `integration_alerts` are done by server-side workers with the service role; signed-in users only need `SELECT` through their workspace.
+- Note: `permission_mappings`, `notification_preferences` and `notification_deliveries` still carry legacy `owner_id`-only policies. They are outside the five-table scope of this review and need the same workspace-scoped cleanup in a follow-up.
+
+### HTML injection review
+
+- All values from the database or from users (integration names, provider labels, messages, URLs, channel names, emails, delivery errors) pass through `nxEscape()` or are set with `textContent`.
+- Inline event handlers (`onclick=`) were replaced with delegated `data-*` listeners; CSP already blocks inline scripts.
+- Inline `style=` attributes were replaced with CSS classes or CSSOM property writes, so `style-src` no longer needs `'unsafe-inline'`.
+
+### Content Security Policy
+
+- `index.html` keeps the CSP meta tag with `default-src 'self'`, `script-src 'self'`, `object-src 'none'`, `base-uri 'self'`, and now `style-src 'self' https://fonts.googleapis.com` (no `'unsafe-inline'`).
+- `frame-ancestors` cannot be set in a `<meta>` CSP tag, and GitHub Pages does not send custom response headers. If clickjacking protection matters, put the site behind Cloudflare (Transform Rules / Response Header Modification) or Netlify (`_headers`) and send `Content-Security-Policy: frame-ancestors 'none'` as an HTTP header.
+
+### Session storage XSS tradeoff
+
+- The Supabase Auth session (access and refresh tokens) is kept in `localStorage` so users stay signed in across reloads. Any successful XSS on the origin could read it. An HttpOnly cookie session needs a server-side session endpoint, which a static GitHub Pages site cannot provide. No token is logged to the console.

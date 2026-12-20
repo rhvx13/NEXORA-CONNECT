@@ -376,3 +376,7 @@ select.auth-button { padding-left: 10px; padding-right: 26px; max-width: 150px; 
   :focus-visible { outline: 3px solid Highlight !important; outline-offset: 3px; }
   .metric-card:before, .demo-dot, .progress-track span { forced-color-adjust: none; }
 }
+
+/* Table empty-state cell (replaces inline style attributes so CSP can drop unsafe-inline). */
+.table-empty-cell { text-align: center; padding: 24px; }
+.table-empty-cell.is-muted { color: #8795aa; }
