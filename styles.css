@@ -1474,3 +1474,11 @@ button.auth-button:not(:has(svg))::before,
   .topbar-actions { gap: 4px; }
   .auth-button { padding: 5px 8px; font-size: 10.5px; }
 }
+
+
+/* Mobile landscape: let the drawer itself scroll so its footer never covers navigation links. */
+@media (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
+  .sidebar { display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; }
+  .sidebar .main-nav { flex: 0 0 auto; min-height: auto; overflow: visible; }
+  .sidebar-bottom { flex: 0 0 auto; margin-top: 12px; }
+}
