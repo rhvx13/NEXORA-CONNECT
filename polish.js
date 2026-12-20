@@ -7,7 +7,7 @@
   /* ---------- Sound engine (Web Audio, no audio files) ---------- */
   var Sound = (function () {
     var ctx = null, master = null, enabled = true;
-    try { enabled = localStorage.getItem("nx_sound") !== "off"; } catch (e) {}
+    try { enabled = localStorage.getItem("nx_sound") !== "off"; } catch (e) { /* Storage blocked; sounds stay enabled. */ }
     function ensure() {
       if (!enabled) return null;
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -18,7 +18,7 @@
         master.gain.value = 0.16;
         master.connect(ctx.destination);
       }
-      if (ctx.state === "suspended") { try { ctx.resume(); } catch (e) {} }
+      if (ctx.state === "suspended") { try { ctx.resume(); } catch (e) { /* Audio is optional; ignore resume failures. */ } }
       return ctx;
     }
     function tone(freq, start, dur, type, gain, slideTo) {
@@ -54,12 +54,12 @@
         var now = Date.now();
         if (last.name === name && now - last.at < 120) return;
         last = { name: name, at: now };
-        try { (bank[name] || bank.click)(); } catch (e) {}
+        try { (bank[name] || bank.click)(); } catch (e) { /* Audio is optional; ignore playback failures. */ }
       },
       isEnabled: function () { return enabled; },
       setEnabled: function (v) {
         enabled = !!v;
-        try { localStorage.setItem("nx_sound", enabled ? "on" : "off"); } catch (e) {}
+        try { localStorage.setItem("nx_sound", enabled ? "on" : "off"); } catch (e) { /* Storage blocked; the sound choice lasts for this page view. */ }
         if (enabled) ensure();
       }
     };

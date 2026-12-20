@@ -43,7 +43,7 @@
         }
       }
       if (!fromHistory && window.location.hash !== "#" + page) {
-        try { history.pushState(null, "", "#" + page); } catch (error) {}
+        try { history.pushState(null, "", "#" + page); } catch (error) { /* Some embedded browsers block pushState; routing still works. */ }
       }
     };
   }
@@ -64,7 +64,8 @@
           }
         }
       } catch (error) {
-        console.warn("NEXORA: could not refresh the open workspace page.", error);
+        nxDevError("Could not refresh the open workspace page.", error);
+        nxShow(nxFriendlyError(error, "Could not refresh the open page. Please try again."));
       }
       return result;
     };

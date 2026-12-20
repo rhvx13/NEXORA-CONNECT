@@ -34,14 +34,14 @@ function showPage(page){
 document.querySelectorAll(".nav-link").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();showPage(link.dataset.page);}));
 document.addEventListener("click",event=>{const button=event.target.closest("[data-go]");if(button){event.preventDefault();showPage(button.dataset.go);}});
 document.getElementById("addIntegrationBtn").addEventListener("click",openModal);
-document.getElementById("refreshDashboardBtn").addEventListener("click",async()=>{const button=document.getElementById("refreshDashboardBtn");button.disabled=true;button.textContent="Refreshing…";try{if(window.nxRefreshDashboard)await window.nxRefreshDashboard();showToast("Dashboard data refreshed.");}catch(error){showToast(error.message||"Refresh failed.");}finally{button.disabled=false;button.textContent="↻ Refresh data";}});
+document.getElementById("refreshDashboardBtn").addEventListener("click",async()=>{const button=document.getElementById("refreshDashboardBtn");button.disabled=true;button.textContent="Refreshing…";try{if(window.nxRefreshDashboard)await window.nxRefreshDashboard();showToast("Dashboard data refreshed.");}catch(error){nxDevError("Dashboard refresh failed.",error);showToast(nxFriendlyError(error,"Refresh failed."));}finally{button.disabled=false;button.textContent="↻ Refresh data";}});
 document.getElementById("genericAddBtn").addEventListener("click",openModal);
 document.getElementById("closeModal").addEventListener("click",closeModal);
 document.getElementById("cancelModal").addEventListener("click",closeModal);
 modal.addEventListener("click",event=>{if(event.target===modal)closeModal();});
 document.addEventListener("keydown",event=>{if(!modal.classList.contains("hidden")&&event.key==="Tab"){const focusable=[...modal.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(focusable.length){const first=focusable[0],last=focusable[focusable.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}}if(event.key==="Escape"){closeModal();const sidebar=document.getElementById("sidebar");sidebar.classList.remove("open");document.getElementById("mobileMenu").setAttribute("aria-expanded","false");}});
 form.addEventListener("submit",event=>{event.preventDefault();showToast("Sign in to save an integration.");document.getElementById("nxAuthBackdrop").classList.add("open");});
-document.getElementById("dismissBanner").addEventListener("click",()=>{try{localStorage.setItem("nx_monitor_banner_dismissed","1");}catch(e){}document.querySelector(".demo-banner").classList.add("hidden");});
+document.getElementById("dismissBanner").addEventListener("click",()=>{try{localStorage.setItem("nx_monitor_banner_dismissed","1");}catch(e){/* Storage blocked; the banner is hidden for this page view only. */}document.querySelector(".demo-banner").classList.add("hidden");});
 document.getElementById("mobileMenu").addEventListener("click",()=>{const sidebar=document.getElementById("sidebar");const button=document.getElementById("mobileMenu");const open=sidebar.classList.toggle("open");button.setAttribute("aria-expanded",String(open));});
 document.addEventListener("click",event=>{const sidebar=document.getElementById("sidebar");const button=document.getElementById("mobileMenu");if(window.matchMedia("(max-width: 700px)").matches&&sidebar.classList.contains("open")&&!sidebar.contains(event.target)&&!button.contains(event.target)){sidebar.classList.remove("open");button.setAttribute("aria-expanded","false");}});
 document.getElementById("guideLink").addEventListener("click",event=>{event.preventDefault();showPage("guide");});
@@ -58,7 +58,7 @@ async function nxWorkspaceRest(path, options = {}) {
   const raw = await response.text();
   let data = null;
   try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
-  if (!response.ok) throw new Error(data?.message || data?.error || "Workspace request failed (HTTP " + response.status + ").");
+  if (!response.ok) throw new Error(nxApiError(response, data, "Workspace request failed."));
   return data;
 }
 async function nxInvokeEdge(name, body) {
@@ -70,7 +70,7 @@ async function nxInvokeEdge(name, body) {
     body: JSON.stringify(body),
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "Secure service request failed (HTTP " + response.status + ").");
+  if (!response.ok) throw new Error(nxApiError(response, data, "Secure service request failed."));
   return data;
 }
 async function nxRenderConnections(host) {
@@ -127,7 +127,8 @@ async function nxRenderConnections(host) {
         }
         window.location.assign(authorizationUrl.toString());
       } catch (error) {
-        if (feedback) feedback.textContent = error.message || "Could not start provider authorization.";
+        nxDevError("Could not start provider authorization.", error);
+        if (feedback) feedback.textContent = nxFriendlyError(error, "Could not start provider authorization.");
         button.disabled = false;
       }
     }));
@@ -139,7 +140,8 @@ async function nxRenderConnections(host) {
         await nxRenderConnections(host);
         showToast("Provider connection removed.");
       } catch (error) {
-        if (feedback) feedback.textContent = error.message || "Could not disconnect provider.";
+        nxDevError("Could not disconnect provider.", error);
+        if (feedback) feedback.textContent = nxFriendlyError(error, "Could not disconnect provider.");
         button.disabled = false;
       }
     }));
@@ -150,7 +152,8 @@ async function nxRenderConnections(host) {
       if (feedback) feedback.textContent = "Provider authorization did not complete (" + (query.get("reason") || "unknown error") + ").";
     }
   } catch (error) {
-    grid.innerHTML = "<div class='nx-launch-note'><b>Could not load provider status</b><p>" + nxEscape(error.message || "Please sign in again and retry.") + "</p></div>";
+    nxDevError("Could not load provider status.", error);
+    grid.innerHTML = "<div class='nx-launch-note'><b>Could not load provider status</b><p>" + nxEscape(nxFriendlyError(error, "Please sign in again and retry.")) + "</p></div>";
   }
 }
 async function nxRenderNotifications(host) {
@@ -174,7 +177,7 @@ async function nxRenderNotifications(host) {
     let channelError = "";
     if (slackConnected) {
       try { channels = (await nxInvokeEdge("provider-oauth", { action: "channels", workspace_id: window.nxGetWorkspaceId?.() || null })).channels || []; }
-      catch (error) { channelError = error.message || "Slack channels could not be loaded."; }
+      catch (error) { nxDevError("Slack channels could not be loaded.", error); channelError = nxFriendlyError(error, "Slack channels could not be loaded."); }
     }
     const channelOptions = channels.map(channel => "<option value='" + nxEscape(channel.id) + "'" + (prefs.slack_channel_id === channel.id ? " selected" : "") + ">#" + nxEscape(channel.name) + "</option>").join("");
     panel.innerHTML =
@@ -223,7 +226,8 @@ async function nxRenderNotifications(host) {
         if (feedback) feedback.textContent = "Notification preferences saved to your workspace. Delivery still depends on the server-side provider configuration shown above.";
         showToast("Notification settings saved.");
       } catch (error) {
-        if (feedback) feedback.textContent = error.message || "Could not save notification settings.";
+        nxDevError("Could not save notification settings.", error);
+        if (feedback) feedback.textContent = nxFriendlyError(error, "Could not save notification settings.");
       } finally { submit.disabled = false; }
     });
     panel.querySelector("#nxSendTestNotification").addEventListener("click", async event => {
@@ -236,11 +240,13 @@ async function nxRenderNotifications(host) {
         if (feedback) feedback.textContent = summary || "No outbound channels were available.";
         showToast("Test notification request completed.");
       } catch (error) {
-        if (feedback) feedback.textContent = error.message || "Test notification failed.";
+        nxDevError("Test notification failed.", error);
+        if (feedback) feedback.textContent = nxFriendlyError(error, "Test notification failed.");
       } finally { button.disabled = false; }
     });
   } catch (error) {
-    panel.innerHTML = "<div class='nx-launch-note'><b>Could not load notification settings</b><p>" + nxEscape(error.message || "Please sign in again and retry.") + "</p></div>";
+    nxDevError("Could not load notification settings.", error);
+    panel.innerHTML = "<div class='nx-launch-note'><b>Could not load notification settings</b><p>" + nxEscape(nxFriendlyError(error, "Please sign in again and retry.")) + "</p></div>";
   }
 }
 
@@ -267,7 +273,7 @@ function renderBusinessPage(page){
    {id:"team",name:"Team",label:"Planned tier",price:"Price to be set",summary:"For organizations with shared ownership.",features:["Shared team workspaces","Role-based team administration","Shared audit history","Organization-level controls"],state:"Not available yet"}
   ];
   let preview="free";
-  try{const saved=localStorage.getItem("nx_billing_plan_preview");if(plans.some(plan=>plan.id===saved))preview=saved;}catch(error){}
+  try{const saved=localStorage.getItem("nx_billing_plan_preview");if(plans.some(plan=>plan.id===saved))preview=saved;}catch(error){/* Storage blocked; keep the default preview. */}
   const featureRows=[
    ["Core dashboard","Included","Included","Included"],
    ["Manual integrations","Included","Included","Included"],
@@ -290,7 +296,7 @@ function renderBusinessPage(page){
   host.querySelectorAll("[data-plan-preview]").forEach(button=>button.addEventListener("click",()=>{
    const selected=button.dataset.planPreview;
    if(!plans.some(plan=>plan.id===selected))return;
-   try{localStorage.setItem("nx_billing_plan_preview",selected);}catch(error){}
+   try{localStorage.setItem("nx_billing_plan_preview",selected);}catch(error){/* Storage blocked; the preview selection lasts for this page view only. */}
    host.querySelectorAll(".nx-billing-plan").forEach(card=>card.classList.toggle("is-preview",card.querySelector("[data-plan-preview]")?.dataset.planPreview===selected));
    host.querySelectorAll("[data-plan-preview]").forEach(control=>{const active=control.dataset.planPreview===selected;control.textContent=active?"Selected for preview":"Preview plan";control.setAttribute("aria-pressed",active?"true":"false");const badge=control.closest(".nx-billing-plan")?.querySelector(".nx-billing-selected");if(active&&!badge){const tag=document.createElement("span");tag.className="nx-billing-selected";tag.textContent="Preview selected";control.closest(".nx-billing-plan").querySelector(".nx-billing-plan-top").appendChild(tag);}else if(!active&&badge)badge.remove();});
    const feedback=host.querySelector("#nxBillingFeedback");if(feedback)feedback.textContent=selected==="free"?"Free plan preview selected. No subscription or charge is created.":selected.toUpperCase()+" plan preview selected. This is not an active subscription; pricing and checkout are not configured.";
@@ -299,9 +305,9 @@ function renderBusinessPage(page){
  }
  if(page==="launch"){
   const checks=[["auth","Authentication and recovery flow tested on the final domain"],["oauth","At least one real provider OAuth integration implemented and security-reviewed"],["delivery","Email/webhook delivery provider configured and tested"],["rls","RLS and database security review completed"],["password","Enable Supabase leaked-password protection"],["extension","Review pg_net extension schema finding without breaking cron"],["monitor","Test scheduled monitoring with a real, owned HTTPS health endpoint"],["backup","Backups, recovery procedure, and incident response documented"],["privacy","Privacy policy, data retention, deletion, and consent reviewed"],["load","Load, rate-limit, and abuse tests completed"],["beta","Consenting external beta users tested and feedback documented"]];
-  let done={};try{done=JSON.parse(localStorage.getItem("nx_launch_checklist")||"{}");}catch(e){}
+  let done={};try{done=JSON.parse(localStorage.getItem("nx_launch_checklist")||"{}");}catch(e){/* Storage blocked or invalid JSON; start with an empty checklist. */}
   host.innerHTML="<div class='nx-launch-intro'><b>Production launch gate</b><p>These checks are intentionally not marked complete without evidence. Progress is saved locally on this device; checking an item is your own acknowledgement, not an automated security certification.</p><div class='nx-launch-progress'><strong>"+checks.filter(x=>done[x[0]]).length+" / "+checks.length+"</strong><span>items acknowledged</span></div></div><div class='nx-checklist'>"+checks.map(([id,label])=>"<label class='nx-check-row'><input type='checkbox' data-nx-check='"+id+"' "+(done[id]?"checked":"")+"><span>"+nxEscape(label)+"</span></label>").join("")+"</div><div class='nx-launch-note'><b>Current known platform findings</b><p>Supabase currently reports leaked-password protection disabled and pg_net installed in the public schema. The first needs a dashboard setting change; the second requires dependency review because scheduled monitoring uses pg_net.</p><p>Do not treat this checklist as a penetration test or production certification.</p></div>";
-  host.querySelectorAll("[data-nx-check]").forEach(input=>input.addEventListener("change",()=>{done[input.dataset.nxCheck]=input.checked;try{localStorage.setItem("nx_launch_checklist",JSON.stringify(done));}catch(error){console.warn("NEXORA: launch checklist changes remain in memory because browser storage is unavailable.",error);}const count=checks.filter(x=>done[x[0]]).length;const progress=host.querySelector(".nx-launch-progress strong");if(progress)progress.textContent=count+" / "+checks.length;}));
+  host.querySelectorAll("[data-nx-check]").forEach(input=>input.addEventListener("change",()=>{done[input.dataset.nxCheck]=input.checked;try{localStorage.setItem("nx_launch_checklist",JSON.stringify(done));}catch(error){/* Storage blocked; keep checklist changes in memory. */nxDevError("Launch checklist changes remain in memory because browser storage is unavailable.",error);}const count=checks.filter(x=>done[x[0]]).length;const progress=host.querySelector(".nx-launch-progress strong");if(progress)progress.textContent=count+" / "+checks.length;}));
  }
 }
 
