@@ -21,7 +21,7 @@ assert.match(source, /PATCH_CONTEXT_MISMATCH/);
 assert.match(source, /MAX_FILES\s*=\s*4/);
 assert.match(source, /MAX_EDITS\s*=\s*8/);
 assert.match(source, /MAX_FILE_BYTES\s*=\s*90000/);
-assert.match(source, /NVIDIA_API_KEY/);
+assert.match(source, /OPENROUTER_API_KEY/);
 assert.match(source, /NEXORA_GITHUB_TOKEN/);
 assert.match(source, /NEXORA_PROPOSAL_SIGNING_SECRET/);
 assert.doesNotMatch(source, /eval\s*\(/);
