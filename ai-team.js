@@ -8,6 +8,24 @@ const $ = (id) => document.getElementById(id);
 let currentProposal = null;
 let currentSignature = null;
 
+
+function addChatMessage(message, role) {
+  const host = $("nxAiConversation");
+  if (!host) return;
+  const row = document.createElement("div");
+  row.className = "nx-ai-message " + (role === "user" ? "nx-ai-user-message" : "nx-ai-assistant-message");
+  const avatar = document.createElement("span");
+  avatar.className = "nx-ai-message-avatar";
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.textContent = role === "user" ? "You" : "N";
+  const bubble = document.createElement("div");
+  bubble.className = "nx-ai-bubble";
+  bubble.textContent = message;
+  row.append(avatar, bubble);
+  host.appendChild(row);
+  host.scrollTop = host.scrollHeight;
+}
+
 function getContext() {
   try {
     const session = JSON.parse(localStorage.getItem(NX_AI_SESSION_KEY) || "null");
@@ -110,20 +128,25 @@ $("nxAiGenerate").addEventListener("click", async () => {
     return;
   }
   let context;
-  try { context = getContext(); } catch (error) { setMessage(error.message, true); return; }
+  try { context = getContext(); } catch (error) { setMessage(error.message, true); addChatMessage(error.message, "assistant"); return; }
+  addChatMessage(prompt, "user");
+  $("nxAiPrompt").value = "";
+  $("nxAiCount").textContent = "0 / 4000";
   const button = $("nxAiGenerate");
   button.disabled = true;
   button.textContent = "Planning and generating…";
-  setMessage("NEXORA AI is preparing a plan and reviewable file changes. This can take a little time.", false);
+  setMessage("NEXORA AI is thinking…", false);
   try {
     const data = await callFunction({ action: "propose", workspace_id: context.workspaceId, prompt });
     showProposal(data.proposal, data.signature);
-    setMessage("Proposal ready. Review every file, test, and risk before approving.", false);
+    addChatMessage("I have prepared a development proposal. Review the plan and proposed code changes below, then approve or reject them.", "assistant");
+    setMessage("Proposal ready.", false);
   } catch (error) {
-    setMessage(error.message || "Proposal generation failed.", true);
+    setMessage(error.message || "I could not complete that request.", true);
+    addChatMessage(error.message || "I could not complete that request. Please try again.", "assistant");
   } finally {
     button.disabled = false;
-    button.innerHTML = "Generate development proposal <span>→</span>";
+    button.innerHTML = "<span>Send</span><span aria-hidden=\"true\">↑</span>";
   }
 });
 
@@ -132,7 +155,8 @@ $("nxAiReject").addEventListener("click", () => {
   currentSignature = null;
   try { sessionStorage.removeItem(NX_AI_STORAGE); } catch (_) {}
   $("nxAiProposal").classList.add("hidden");
-  setMessage("Proposal rejected. No repository changes were made.", false);
+  setMessage("Proposal rejected.", false);
+  addChatMessage("The proposal was rejected. No repository changes were made. Tell me what you would like to change.", "assistant");
 });
 
 $("nxAiApprove").addEventListener("click", async () => {
