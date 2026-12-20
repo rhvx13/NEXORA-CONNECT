@@ -19,12 +19,11 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-async function openRoute(page, route, isMobile) {
-  if (isMobile) {
-    const sidebar = page.locator("#sidebar");
-    if (!(await sidebar.evaluate(element => element.classList.contains("open")))) {
-      await page.locator("#mobileMenu").click();
-    }
+async function openRoute(page, route) {
+  const sidebar = page.locator("#sidebar");
+  const menu = page.locator("#mobileMenu");
+  if (await menu.isVisible() && !(await sidebar.evaluate(element => element.classList.contains("open")))) {
+    await menu.click();
   }
   await page.locator(`.nav-link[data-page="${route}"]`).click();
 }
@@ -97,10 +96,9 @@ test("mobile navigation opens and closes after route selection", async ({ page, 
   await expect(page.locator("#genericTitle")).toHaveText("External connections");
 });
 
-test("mobile layout has no document-level horizontal overflow", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "Mobile viewport regression test");
+test("every viewport has no document-level horizontal overflow across routes", async ({ page }) => {
   for (const [route] of routes) {
-    await openRoute(page, route, isMobile);
+    await openRoute(page, route);
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,

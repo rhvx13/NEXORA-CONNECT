@@ -233,6 +233,8 @@
   function decorateEmptyStates() {
     var rows = document.getElementById("integrationRows");
     if (rows) {
+      var wrap = rows.closest ? rows.closest(".table-wrap") : null;
+      if (wrap) wrap.classList.toggle("is-empty", !!rows.querySelector(".empty-row"));
       var td = rows.querySelector("td[colspan]");
       if (td) addIllustration(td, "assets/empty-integrations.svg");
     }

@@ -21,7 +21,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [chromium, firefox, webkit, mobile-chromium]
+        include:
+          - { project: chromium, browser: chromium }
+          - { project: firefox, browser: firefox }
+          - { project: webkit, browser: webkit }
+          - { project: edge, browser: msedge }
+          - { project: mobile-chromium, browser: chromium }
+          - { project: mobile-safari, browser: webkit }
+          - { project: mobile-landscape, browser: chromium }
+          - { project: tablet-chromium, browser: chromium }
+          - { project: tablet-safari, browser: webkit }
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -34,7 +43,7 @@ jobs:
       - name: Check browser-facing files for server secrets
         run: npm run test:security
       - name: Install browser
-        run: npx playwright install --with-deps ${{ matrix.project == 'mobile-chromium' && 'chromium' || matrix.project }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Run browser tests
         run: npx playwright test --project=${{ matrix.project }}
       - name: Upload Playwright report

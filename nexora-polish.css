@@ -16,7 +16,7 @@
 .workspace-switch b { font-size: 12.5px; }
 .workspace-switch small { font-size: 11px; }
 .sidebar .main-nav { margin-top: 10px; gap: 2px; }
-.sidebar .main-nav .nav-link { min-height: 36px; padding: 7px 10px; gap: 9px; font-size: 13px; border-radius: 8px; }
+.sidebar .main-nav .nav-link { min-height: 36px; padding: 7px 10px; gap: 9px; font-size: 13px; border-radius: 8px; white-space: nowrap; }
 .nav-icon { width: 17px; height: 17px; display: inline-grid; place-items: center; font-size: 13px; }
 .nav-icon svg { width: 16px; height: 16px; display: block; }
 .sidebar-bottom { padding-top: 8px; }
@@ -219,12 +219,12 @@ select,
   .topbar-actions { min-width: 0; }
 }
 @media (max-width: 1100px) {
-  .sidebar { width: 196px; min-width: 196px; }
-  .main-area { margin-left: 196px; }
+  .sidebar { width: 216px; min-width: 216px; }
+  .main-area { margin-left: 216px; }
 }
 @media (max-width: 820px) {
-  .sidebar { width: 208px; min-width: 208px; }
-  .main-area { margin-left: 208px; }
+  .sidebar { width: 216px; min-width: 216px; }
+  .main-area { margin-left: 216px; }
   .content { padding: 12px 13px 18px; }
   .topbar { padding: 0 13px; }
 }
@@ -301,4 +301,77 @@ select,
   .breadcrumb b { font-size: 13px; }
   .topbar-actions { gap: 4px; }
   .icon-button { width: 44px; height: 44px; min-height: 44px; }
+}
+
+
+/* ---------- Cross-browser and device support ---------- */
+/* Selects styled as buttons (workspace picker) need left padding after appearance:none. */
+select.auth-button { padding-left: 10px; padding-right: 26px; max-width: 150px; text-overflow: ellipsis; }
+
+/* Firefox, Chrome and Safari: keep the empty table treatment even without :has(). */
+@media (max-width: 700px) {
+  .table-wrap.is-empty { overflow-x: visible; }
+  .table-wrap.is-empty table { min-width: 0; width: 100%; }
+  .table-wrap.is-empty thead { display: none; }
+  .table-wrap.is-empty .empty-row td { display: block; width: 100%; box-sizing: border-box; }
+}
+
+/* Tablets (iPad, Galaxy Tab, Surface): stack the page heading and give actions a full row. */
+@media (min-width: 701px) and (max-width: 960px) {
+  .page-heading { flex-direction: column; align-items: stretch; gap: 10px; }
+  .overview-actions { display: flex; width: 100%; gap: 8px; }
+  .overview-actions button { flex: 1; min-width: 0; min-height: 44px; }
+}
+
+/* Short laptop and tablet-landscape windows: compact the sidebar so all 13 nav items stay reachable. */
+@media (min-width: 701px) and (max-height: 800px) {
+  .sidebar { padding-top: 12px; padding-bottom: 10px; }
+  .brand { padding-bottom: 10px; }
+  .workspace-label { padding-top: 8px; }
+  .workspace-switch { margin-bottom: 8px; }
+  .sidebar .main-nav { margin-top: 4px; }
+  .sidebar .main-nav .nav-link { min-height: 31px; padding-top: 5px; padding-bottom: 5px; }
+  .help-card { padding: 8px 10px; }
+  .help-card p { display: none; }
+  .profile-row { padding-top: 5px; }
+}
+
+/* Phones in landscape (height under 500px): use the drawer navigation instead of a fixed sidebar. */
+@media (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
+  .sidebar { width: 248px; min-width: 248px; transform: translateX(-100%); transition: transform .25s; box-shadow: 15px 0 40px rgba(0, 0, 0, .3); overflow-y: auto; }
+  .sidebar.open { transform: translateX(0); }
+  .main-area { margin-left: 0; }
+  .mobile-menu { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+  .topbar { min-height: 48px; padding: 0 10px; gap: 6px; }
+  .breadcrumb { margin-right: auto; margin-left: 6px; }
+  .environment, .auth-user, .top-avatar { display: none; }
+  .content { padding: 10px 12px 16px; }
+  .page-heading { flex-direction: column; align-items: stretch; gap: 8px; }
+  .overview-actions { display: flex; width: 100%; gap: 8px; }
+  .overview-actions button { flex: 1; min-width: 0; min-height: 44px; }
+  .metric-grid { gap: 10px; margin-bottom: 10px; }
+  .section-grid, .bottom-grid { grid-template-columns: 1fr; gap: 10px; }
+  .help-card p { display: none; }
+}
+
+/* iOS and Android touch screens of any width (including tablets): keep form fields at 16px so iOS Safari never auto-zooms. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea,
+  .modal input, .modal select, .nx-auth-card input,
+  .nx-permission-form input, .nx-permission-form select, .nx-permission-form textarea,
+  .nx-schema-lab textarea { font-size: 16px; }
+}
+
+/* Stop the page behind an open drawer or modal from scrolling (iOS Safari and Android). */
+@media (max-width: 700px), (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
+  body:has(.sidebar.open), body:has(.modal-backdrop:not(.hidden)), body:has(.nx-auth-backdrop.open) { overflow: hidden; }
+}
+
+/* Windows High Contrast / forced-colors (Edge and Chrome on Windows). */
+@media (forced-colors: active) {
+  .primary-button, .secondary-button, .auth-button, .icon-button, .text-button, .nav-link,
+  .panel, .metric-card, .period-select, .workspace-switch, .modal, .nx-auth-card { border: 1px solid ButtonText; }
+  .sidebar .main-nav .nav-link.active { outline: 2px solid Highlight; outline-offset: -2px; }
+  :focus-visible { outline: 3px solid Highlight !important; outline-offset: 3px; }
+  .metric-card:before, .demo-dot, .progress-track span { forced-color-adjust: none; }
 }
