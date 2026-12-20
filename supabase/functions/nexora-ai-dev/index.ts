@@ -85,6 +85,9 @@ function allowedPath(path: string): boolean {
 function validateProposal(proposal: any) {
   if (!proposal || typeof proposal !== "object") throw new Error("INVALID_PROPOSAL");
   if (typeof proposal.summary !== "string" || proposal.summary.length < 3 || proposal.summary.length > 180) throw new Error("INVALID_PROPOSAL");
+  for (const field of ["plan", "tests", "risks"]) {
+    if (!Array.isArray(proposal[field]) || proposal[field].length > 12 || proposal[field].some((item: unknown) => typeof item !== "string" || item.length > 500)) throw new Error("INVALID_PROPOSAL");
+  }
   if (!Array.isArray(proposal.files) || proposal.files.length < 1 || proposal.files.length > MAX_FILES) throw new Error("INVALID_PROPOSAL");
   for (const file of proposal.files) {
     if (!file || !allowedPath(file.path) || typeof file.content !== "string" || new TextEncoder().encode(file.content).length > MAX_FILE_BYTES) throw new Error("INVALID_FILE");
@@ -157,8 +160,12 @@ async function getRepoContext() {
         const decoded = decodeBase64Utf8(data.content);
         pieces.push("FILE: " + path + "\n" + decoded.slice(0, path === "README.md" ? 12000 : 26000));
       }
-    } catch (_) {
-      pieces.push("FILE: " + path + " unavailable; do not assume its contents.");
+    } catch (error) {
+      if (error instanceof Error && error.message === "GITHUB_HTTP_404") {
+        pieces.push("FILE: " + path + " unavailable; do not assume its contents.");
+      } else {
+        throw error;
+      }
     }
   }
   return pieces.join("\n\n---\n\n");
