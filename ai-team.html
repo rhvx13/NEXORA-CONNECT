@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://eedjvenirllpcwaasbjn.supabase.co; form-action 'self'">
-  <meta name="theme-color" content="#f3f2ed">
-  <title>NEXORA AI — Development Team</title>
+  <meta name="theme-color" content="#101827">
+  <title>NEXORA AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,47 +17,38 @@
   <main class="nx-ai-shell">
     <header class="nx-ai-topbar">
       <a class="nx-ai-brand" href="./" aria-label="Back to NEXORA CONNECT">
-        <span class="nx-ai-mark">N</span>
-        <span>NEXORA <b>AI</b></span>
+        <span class="nx-ai-mark" aria-hidden="true"><svg viewBox="0 0 40 40" role="img"><path d="M20 4.5 33.4 12v16L20 35.5 6.6 28V12L20 4.5Z"/><path d="M13 25V15l14 10V15" /></svg></span>
+        <span>NEXORA AI</span>
       </a>
-      <a class="nx-ai-back" href="./">← Back to NEXORA CONNECT</a>
+      <a class="nx-ai-back" href="./">← NEXORA CONNECT</a>
     </header>
 
-    <section class="nx-ai-hero">
-      <div class="nx-ai-eyebrow">SUPERVISED DEVELOPMENT WORKSPACE</div>
-      <h1>Your AI development team.</h1>
-      <p>Describe a change. NEXORA AI prepares a plan and code proposal. Nothing reaches the repository until you review and approve it.</p>
-      <div class="nx-ai-status-row">
-        <span class="nx-ai-status"><i></i> Human approval required</span>
-        <span class="nx-ai-model">OpenRouter · GPT-OSS 20B (Free)</span>
+    <section class="nx-ai-chat" aria-label="Chat with NEXORA AI">
+      <div class="nx-ai-chat-heading">
+        <span class="nx-ai-avatar" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 4.5 33.4 12v16L20 35.5 6.6 28V12L20 4.5Z"/><path d="M13 25V15l14 10V15" /></svg></span>
+        <div><h1>NEXORA AI</h1><span class="nx-ai-online"><i></i> Ready to help</span></div>
       </div>
-    </section>
 
-    <section class="nx-ai-layout">
-      <div class="nx-ai-panel nx-ai-request">
-        <div class="nx-ai-panel-head">
-          <div><span class="nx-ai-step">01</span><h2>Describe the task</h2></div>
-          <span class="nx-ai-free">Prototype endpoint · limits apply</span>
+      <div id="nxAiConversation" class="nx-ai-conversation" aria-live="polite">
+        <div class="nx-ai-message nx-ai-assistant-message">
+          <span class="nx-ai-message-avatar" aria-hidden="true">N</span>
+          <div class="nx-ai-bubble">Hello! I'm NEXORA AI. What would you like to build or improve?</div>
         </div>
-        <label for="nxAiPrompt">What should the team build or improve?</label>
-        <textarea id="nxAiPrompt" rows="7" maxlength="4000" placeholder="Example: Improve the integrations dashboard mobile layout, preserve the existing design system, and add regression checks."></textarea>
-        <div class="nx-ai-helper"><span>Be specific about expected behavior and constraints.</span><span id="nxAiCount">0 / 4000</span></div>
-        <button id="nxAiGenerate" class="nx-ai-primary" type="button">Generate development proposal <span>→</span></button>
-        <p class="nx-ai-note" id="nxAiMessage" role="status">Sign in to NEXORA CONNECT and select a workspace before generating a proposal.</p>
       </div>
 
-      <aside class="nx-ai-panel nx-ai-team">
-        <div class="nx-ai-panel-head"><div><span class="nx-ai-step">02</span><h2>Specialist team</h2></div></div>
-        <div class="nx-ai-role"><span class="nx-ai-role-icon">01</span><div><b>AI Architect</b><small>Plans the implementation and dependencies.</small></div></div>
-        <div class="nx-ai-role"><span class="nx-ai-role-icon">02</span><div><b>AI Developer</b><small>Prepares reviewable source-file changes.</small></div></div>
-        <div class="nx-ai-role"><span class="nx-ai-role-icon">03</span><div><b>AI QA Engineer</b><small>Defines tests and checks likely regressions.</small></div></div>
-        <div class="nx-ai-role"><span class="nx-ai-role-icon">04</span><div><b>AI Security Reviewer</b><small>Flags secrets, unsafe paths, and risky changes.</small></div></div>
-        <div class="nx-ai-boundary"><b>One model, four specialist passes</b><p>GPT-OSS 20B performs the architecture, development, QA, and security roles in one coordinated workflow.</p></div><div class="nx-ai-boundary"><b>Approval boundary</b><p>The team can create a draft pull request only after you press Approve. It cannot merge or deploy changes.</p></div>
-      </aside>
+      <div class="nx-ai-composer">
+        <label class="nx-ai-sr-only" for="nxAiPrompt">Message NEXORA AI</label>
+        <textarea id="nxAiPrompt" rows="2" maxlength="4000" placeholder="Message NEXORA AI…"></textarea>
+        <div class="nx-ai-composer-bottom">
+          <span id="nxAiCount">0 / 4000</span>
+          <button id="nxAiGenerate" class="nx-ai-primary" type="button"><span>Send</span><span aria-hidden="true">↑</span></button>
+        </div>
+      </div>
+      <p class="nx-ai-note" id="nxAiMessage" role="status">Sign in to NEXORA CONNECT and select a workspace to start chatting.</p>
     </section>
 
     <section id="nxAiProposal" class="nx-ai-panel nx-ai-proposal hidden" aria-live="polite">
-      <div class="nx-ai-panel-head"><div><span class="nx-ai-step">03</span><h2>Review the proposal</h2></div><span class="nx-ai-review-state">Waiting for your decision</span></div>
+      <div class="nx-ai-panel-head"><div><span class="nx-ai-step">01</span><h2>Review proposed changes</h2></div><span class="nx-ai-review-state">Waiting for your decision</span></div>
       <h3 id="nxAiSummary"></h3>
       <div class="nx-ai-review-grid">
         <div><h4>Implementation plan</h4><ol id="nxAiPlan"></ol></div>
@@ -67,23 +58,18 @@
       <div id="nxAiFiles" class="nx-ai-files"></div>
       <div class="nx-ai-risk"><b>Risks and assumptions</b><ul id="nxAiRisks"></ul></div>
       <div class="nx-ai-actions">
-        <button id="nxAiReject" class="nx-ai-secondary" type="button">Reject proposal</button>
-        <button id="nxAiApprove" class="nx-ai-primary" type="button">Approve and create draft PR <span>→</span></button>
+        <button id="nxAiReject" class="nx-ai-secondary" type="button">Reject</button>
+        <button id="nxAiApprove" class="nx-ai-primary" type="button">Approve changes <span>→</span></button>
       </div>
-      <p class="nx-ai-note">Approval creates a draft pull request on GitHub. GitHub Actions must pass and you must review the changes before any merge. Deployment is not automatic.</p>
+      <p class="nx-ai-note">Your approval creates a draft pull request. Changes are never merged or deployed automatically.</p>
     </section>
 
     <section id="nxAiResult" class="nx-ai-panel nx-ai-result hidden" aria-live="polite">
       <div class="nx-ai-success-mark">✓</div>
       <h2>Draft pull request created</h2>
-      <p id="nxAiResultText">Your approved proposal is now waiting for repository review and automated checks.</p>
-      <a id="nxAiPrLink" class="nx-ai-primary nx-ai-pr-link" href="#" target="_blank" rel="noopener noreferrer">Open draft pull request →</a>
+      <p id="nxAiResultText">Your approved changes are ready for review.</p>
+      <a id="nxAiPrLink" class="nx-ai-primary nx-ai-pr-link" href="#" target="_blank" rel="noopener noreferrer">Review changes on GitHub →</a>
     </section>
-
-    <footer class="nx-ai-footer">
-      <span>NEXORA CONNECT · AI DEVELOPMENT TEAM</span>
-      <span>Supervised mode · No auto-merge · No auto-deploy</span>
-    </footer>
   </main>
   <script src="ai-team.js"></script>
 </body>
