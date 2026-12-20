@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "test:e2e": "playwright test",
-    "test:security": "node tests/security/client-secrets.mjs"
+    "test:security": "node tests/security/client-secrets.mjs",
+    "version": "node scripts/update-version.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"
