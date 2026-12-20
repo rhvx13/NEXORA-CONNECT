@@ -24,6 +24,7 @@ function showPage(page){
   const titles={guide:["User guide","Learn how to use the current NEXORA CONNECT prototype."],integrations:["Integrations","Manage your saved connector records."],tests:["API Tests","Review HEAD-based response metadata checks and run a check again."],security:["Security review","Review integration configuration and setup risks."],events:["Events","Review events recorded in your workspace."],alerts:["Alerts","Review open and resolved monitoring alerts."],permissions:["Permissions","Review access scope, data classification, risk, expiry, and approval status."],schema:["Schema Lab","Validate sample JSON responses against a JSON Schema locally in this browser."],audit:["Audit log","Review audit records available to your account."],connections:["External connections","Review supported provider connection readiness and OAuth requirements."],notifications:["Notifications","Manage alert preferences and review in-app notification delivery."],plans:["Plans & billing","Review workspace tiers and subscription readiness."],launch:["Security & launch","Track the remaining production-readiness requirements."]};
   const info=titles[page]||titles.integrations;
   document.getElementById("genericTitle").textContent=info[0];
+  nxSyncTitleIcon(page);
   document.getElementById("genericAddBtn").classList.toggle("hidden",page==="alerts"||page==="security"||page==="schema"||["connections","notifications","plans","launch"].includes(page));
   document.getElementById("genericSubtitle").textContent=info[1];
   document.getElementById("breadcrumbCurrent").textContent=overview?"Overview":info[0];
@@ -46,6 +47,20 @@ document.getElementById("mobileMenu").addEventListener("click",()=>{const sideba
 document.addEventListener("click",event=>{const sidebar=document.getElementById("sidebar");const button=document.getElementById("mobileMenu");if(window.matchMedia("(max-width: 700px)").matches&&sidebar.classList.contains("open")&&!sidebar.contains(event.target)&&!button.contains(event.target)){sidebar.classList.remove("open");button.setAttribute("aria-expanded","false");}});
 document.getElementById("guideLink").addEventListener("click",event=>{event.preventDefault();showPage("guide");});
 renderEmptyState();
+nxSyncTitleIcon("overview");
+function nxSyncTitleIcon(page){
+  const holder=page==="overview"?document.querySelector('[data-page-icon="overview"]'):document.getElementById("genericTitleIcon");
+  if(!holder)return;
+  holder.textContent="";
+  const source=document.querySelector('.nav-link[data-page="'+page+'"] .nav-icon svg');
+  if(source){holder.appendChild(source.cloneNode(true));return;}
+  const ns="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");
+  svg.setAttribute("stroke-width","1.8");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");
+  ["M4 19.5A2.5 2.5 0 0 1 6.5 17H20","M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"].forEach(d=>{const path=document.createElementNS(ns,"path");path.setAttribute("d",d);svg.appendChild(path);});
+  holder.appendChild(svg);
+}
 
 
 async function nxWorkspaceRest(path, options = {}) {
