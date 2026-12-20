@@ -144,7 +144,7 @@ using(workspace_id is not null and public.is_workspace_member(workspace_id));
 create or replace function public.create_workspace(p_name text)
 returns uuid language plpgsql security definer
 set search_path=public,pg_temp
-as $
+as $$
 declare
   v_uid uuid := auth.uid();
   v_id uuid;
@@ -159,7 +159,7 @@ begin
   insert into public.workspace_members(workspace_id,user_id,role) values(v_id,v_uid,'owner');
   return v_id;
 end;
-$;
+$$;
 revoke all on function public.create_workspace(text) from public,anon;
 grant execute on function public.create_workspace(text) to authenticated;
 
@@ -167,7 +167,7 @@ grant execute on function public.create_workspace(text) to authenticated;
 create or replace function public.create_personal_workspace_for_new_user()
 returns trigger language plpgsql security definer
 set search_path=public,pg_temp
-as $
+as $$
 declare
   v_workspace_id uuid;
   v_name text;
@@ -180,7 +180,7 @@ begin
   values(v_workspace_id,new.id,'owner');
   return new;
 end;
-$;
+$$;
 revoke all on function public.create_personal_workspace_for_new_user() from public,anon,authenticated;
 drop trigger if exists create_personal_workspace_after_signup on auth.users;
 create trigger create_personal_workspace_after_signup
