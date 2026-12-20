@@ -9,98 +9,98 @@
 .main-area { margin-left: 212px; }
 .brand { gap: 8px; padding: 4px 8px 16px; }
 .brand-mark { width: 28px; height: 28px; border-radius: 8px; }
-.brand-name { font-size: 12.5px; }
-.workspace-label { padding: 12px 8px 6px; font-size: 9px; }
+.brand-name { font-size: 14px; }
+.workspace-label { padding: 12px 8px 6px; font-size: 10px; }
 .workspace-switch { min-height: 0; margin-bottom: 14px; padding: 7px 8px; border-radius: 9px; gap: 8px; }
-.workspace-avatar { width: 26px; height: 26px; border-radius: 8px; font-size: 10.5px; }
-.workspace-switch b { font-size: 11px; }
-.workspace-switch small { font-size: 9.5px; }
+.workspace-avatar { width: 28px; height: 28px; border-radius: 8px; font-size: 11px; }
+.workspace-switch b { font-size: 12.5px; }
+.workspace-switch small { font-size: 11px; }
 .sidebar .main-nav { margin-top: 10px; gap: 2px; }
-.sidebar .main-nav .nav-link { min-height: 32px; padding: 6px 9px; gap: 9px; font-size: 11.5px; border-radius: 8px; }
+.sidebar .main-nav .nav-link { min-height: 36px; padding: 7px 10px; gap: 9px; font-size: 13px; border-radius: 8px; }
 .nav-icon { width: 17px; height: 17px; display: inline-grid; place-items: center; font-size: 13px; }
-.nav-icon svg { width: 15px; height: 15px; display: block; }
+.nav-icon svg { width: 16px; height: 16px; display: block; }
 .sidebar-bottom { padding-top: 8px; }
 .help-card { padding: 10px; border-radius: 11px; margin-bottom: 0; }
 .help-icon { font-size: 15px; margin-bottom: 4px; }
-.help-card b { font-size: 11px; }
-.help-card p { margin: 3px 0 6px; font-size: 10px; }
-.help-card a { font-size: 10px; }
+.help-card b { font-size: 12.5px; }
+.help-card p { margin: 3px 0 6px; font-size: 11.5px; }
+.help-card a { font-size: 11.5px; }
 .profile-row { margin-top: 6px; padding: 8px 4px 0; gap: 8px; }
-.profile-avatar { width: 26px; height: 26px; font-size: 9.5px; }
-.profile-row b { font-size: 11px; }
-.profile-row small { font-size: 9.5px; }
+.profile-avatar { width: 28px; height: 28px; font-size: 10.5px; }
+.profile-row b { font-size: 12px; }
+.profile-row small { font-size: 10.5px; }
 
 .topbar { min-height: 50px; padding: 0 18px; }
-.breadcrumb { font-size: 11px; }
-.top-avatar { width: 28px; height: 28px; font-size: 9px; }
-.icon-button { width: 30px; height: 30px; min-height: 30px; padding: 0; border-radius: 8px; }
-.icon-button svg { width: 15px; height: 15px; }
-.auth-button { min-height: 30px; padding: 0 11px; font-size: 11px; white-space: nowrap; }
-.environment { font-size: 9px; padding: 4px 8px; }
+.breadcrumb { font-size: 12.5px; }
+.top-avatar { width: 30px; height: 30px; font-size: 10px; }
+.icon-button { width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 8px; }
+.icon-button svg { width: 16px; height: 16px; }
+.auth-button { min-height: 34px; padding: 0 12px; font-size: 12px; white-space: nowrap; }
+.environment { font-size: 10px; padding: 4px 9px; }
 .content { max-width: 1320px; padding: 14px 18px 20px; }
 .demo-banner { padding: 7px 10px; margin-bottom: 12px; border-radius: 10px; gap: 9px; }
-.demo-banner b { font-size: 10px; }
-.demo-banner span:not(.demo-dot) { font-size: 10px; }
+.demo-banner b { font-size: 11.5px; }
+.demo-banner span:not(.demo-dot) { font-size: 11.5px; }
 .demo-banner button { min-height: 24px; width: 24px; }
 
 /* ---------- Compact pages ---------- */
 .page-heading { margin: 0 0 12px; gap: 12px; }
-.page-heading h1 { margin: 4px 0 3px; font-size: clamp(23px, 2.3vw, 27px); }
-.page-heading .eyebrow { font-size: 9px; }
-.subtitle { font-size: 12px; }
+.page-heading h1 { margin: 4px 0 3px; font-size: clamp(25px, 2.4vw, 30px); }
+.page-heading .eyebrow { font-size: 10px; }
+.subtitle { font-size: 14px; }
 .overview-actions { gap: 7px; }
-.primary-button, .secondary-button, button.primary-button, button.secondary-button { min-height: 32px; padding: 0 11px; font-size: 11px; border-radius: 8px; gap: 5px; }
-.btn-icon { width: 13px; height: 13px; flex: 0 0 13px; }
+.primary-button, .secondary-button, button.primary-button, button.secondary-button { min-height: 36px; padding: 0 13px; font-size: 12.5px; border-radius: 8px; gap: 6px; }
+.btn-icon { width: 14px; height: 14px; flex: 0 0 14px; }
 
-.metric-grid { gap: 10px; margin-bottom: 10px; }
-.metric-card { padding: 11px 12px 10px; border-radius: 12px; }
-.metric-top { font-size: 10px; }
-.metric-symbol { width: 25px; height: 25px; border-radius: 8px; font-size: 11.5px; }
-.metric-symbol svg { width: 13px; height: 13px; }
-.metric-value { margin: 8px 0 6px; font-size: 23px; }
-.metric-foot { font-size: 9px; gap: 5px; }
-.neutral-pill, .positive-pill, .warning-pill { padding: 2px 6px; font-size: 8.5px; }
+.metric-grid { gap: 12px; margin-bottom: 12px; }
+.metric-card { padding: 13px 14px 12px; border-radius: 12px; }
+.metric-top { font-size: 12px; }
+.metric-symbol { width: 30px; height: 30px; border-radius: 9px; font-size: 12px; }
+.metric-symbol svg { width: 15px; height: 15px; }
+.metric-value { margin: 8px 0 6px; font-size: 26px; }
+.metric-foot { font-size: 11px; gap: 6px; }
+.neutral-pill, .positive-pill, .warning-pill { padding: 3px 7px; font-size: 10px; }
 
 .section-grid, .bottom-grid { gap: 10px; margin-bottom: 10px; }
 .bottom-grid { margin-bottom: 0; }
-.panel { padding: 11px 12px; border-radius: 12px; }
-.panel-heading { margin-bottom: 9px; gap: 8px; }
-.panel-heading h2 { font-size: 13px; margin-bottom: 2px; }
-.panel-heading p { font-size: 10px; }
-.text-button { font-size: 10px; min-height: 22px; }
-.period-select { padding: 5px 8px; font-size: 9.5px; border-radius: 7px; }
-th { padding: 6px 7px; font-size: 8.5px; }
-td { padding: 7px 7px; font-size: 10.5px; }
+.panel { padding: 14px 15px; border-radius: 14px; }
+.panel-heading { margin-bottom: 11px; gap: 9px; }
+.panel-heading h2 { font-size: 15px; margin-bottom: 3px; }
+.panel-heading p { font-size: 12px; }
+.text-button { font-size: 12px; min-height: 30px; }
+.period-select { padding: 6px 9px; font-size: 11px; border-radius: 7px; }
+th { padding: 8px 8px; font-size: 10.5px; }
+td { padding: 9px 8px; font-size: 12px; }
 .health-score { margin: 8px 0 6px; }
-.health-score strong { font-size: 26px; }
-.health-change { font-size: 9px; }
-.chart-empty { min-height: 80px; padding: 8px; font-size: 10px; }
-.chart-note { margin-top: 7px; font-size: 9.5px; }
+.health-score strong { font-size: 30px; }
+.health-change { font-size: 11px; }
+.chart-empty { min-height: 84px; padding: 8px; font-size: 12px; }
+.chart-note { margin-top: 7px; font-size: 11px; }
 .health-panel { min-height: 0; }
 .activity-item { padding: 6px 0; gap: 8px; }
-.activity-icon { width: 24px; height: 24px; flex-basis: 24px; border-radius: 7px; font-size: 10.5px; }
-.activity-copy b { font-size: 10.5px; }
-.activity-copy p { font-size: 10px; }
-.activity-time { font-size: 9px; }
-.check-item { padding: 6px 0; gap: 8px; }
-.check-item > span { width: 21px; height: 21px; flex-basis: 21px; border-radius: 6px; font-size: 9px; }
-.check-item b { font-size: 10.5px; }
-.check-item small { font-size: 9.5px; }
-.progress-label { font-size: 9px; }
-.footer { margin-top: 12px; padding-top: 8px; font-size: 9.5px; }
-.empty-state { padding: 22px 16px; }
-.empty-state h2 { font-size: 15px; }
-.empty-state p { font-size: 11px; }
+.activity-icon { width: 28px; height: 28px; flex-basis: 28px; border-radius: 8px; font-size: 11.5px; }
+.activity-copy b { font-size: 12.5px; }
+.activity-copy p { font-size: 11.5px; }
+.activity-time { font-size: 10.5px; }
+.check-item { padding: 8px 0; gap: 9px; }
+.check-item > span { width: 24px; height: 24px; flex-basis: 24px; border-radius: 7px; font-size: 10.5px; }
+.check-item b { font-size: 12.5px; }
+.check-item small { font-size: 11px; }
+.progress-label { font-size: 11px; }
+.footer { margin-top: 12px; padding-top: 8px; font-size: 11px; }
+.empty-state { padding: 24px 16px; }
+.empty-state h2 { font-size: 17px; }
+.empty-state p { font-size: 13px; }
 .generic-panel { min-height: 200px; }
-.modal { padding: 15px; border-radius: 14px; }
-.modal-header h2 { font-size: 17px; }
-.modal label, .nx-auth-card label { margin: 8px 0 3px; font-size: 10.5px; }
-.modal input, .modal select, .nx-auth-card input { min-height: 34px; padding: 7px 9px; font-size: 11px; }
-.modal-description { font-size: 10px; margin-top: 5px; }
+.modal { padding: 18px; border-radius: 14px; }
+.modal-header h2 { font-size: 19px; }
+.modal label, .nx-auth-card label { margin: 9px 0 4px; font-size: 12px; }
+.modal input, .modal select, .nx-auth-card input { min-height: 40px; padding: 8px 10px; font-size: 13px; }
+.modal-description { font-size: 11.5px; margin-top: 6px; }
 .modal-actions { margin-top: 11px; gap: 7px; }
-.nx-auth-card { padding: 18px; border-radius: 14px; }
-.nx-auth-card h2 { font-size: 18px; }
-.nx-auth-intro { font-size: 11px; }
+.nx-auth-card { padding: 22px; border-radius: 14px; }
+.nx-auth-card h2 { font-size: 21px; }
+.nx-auth-intro { font-size: 13px; }
 .nx-auth-actions { margin-top: 11px; gap: 7px; }
 
 /* ---------- Sound toggle ---------- */
@@ -114,12 +114,12 @@ td { padding: 7px 7px; font-size: 10.5px; }
 .empty-illustration { display: block; width: 130px; max-width: 62%; height: auto; margin: 0 auto 6px; pointer-events: none; -webkit-user-select: none; user-select: none; }
 .chart-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .chart-empty .empty-illustration { width: 108px; margin-bottom: 0; }
-.empty-row td { padding: 12px 12px 15px !important; color: #73827a !important; }
+.empty-row td { padding: 12px 12px 15px !important; color: #56645d !important; }
 .empty-row .empty-illustration { width: 120px; margin-bottom: 4px; }
 .activity-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 8px 6px 4px; }
 .activity-empty .empty-illustration { width: 120px; margin-bottom: 2px; }
-.activity-empty b { display: block; font-size: 11px; color: #2b3d34; }
-.activity-empty p { margin: 2px 0 0; font-size: 10px; color: #73827a; }
+.activity-empty b { display: block; font-size: 13px; color: #2b3d34; }
+.activity-empty p { margin: 2px 0 0; font-size: 12px; color: #56645d; }
 .empty-state .empty-illustration { width: 136px; margin-bottom: 8px; }
 
 /* ---------- Light motion ---------- */
@@ -259,4 +259,36 @@ select,
   .empty-illustration, .demo-dot, .progress-track span, .modal-backdrop:not(.hidden) .modal,
   .nx-auth-backdrop.open .nx-auth-card, .toast.show { animation: none !important; }
   .nx-ripple { display: none; }
+}
+
+
+/* ---------- Readability and contrast pass ---------- */
+/* Muted labels were below 4.5:1 on the ivory surface; darken them without changing the palette. */
+.panel-heading p, .chart-note, .chart-empty, .metric-foot span:last-child, .empty-state p, .nx-inline-hint { color: #5a675f; }
+.metric-symbol.violet { background: #e6f0ee; color: #2b7a6d; }
+
+/* ---------- Touch and mobile polish ---------- */
+@media (pointer: coarse), (max-width: 700px) {
+  .sidebar .main-nav .nav-link { min-height: 44px; padding: 10px 12px; font-size: 14px; }
+  .workspace-switch { min-height: 44px; }
+  .primary-button, .secondary-button, button.primary-button, button.secondary-button, .auth-button { min-height: 44px; font-size: 13px; padding: 0 14px; }
+  .icon-button { width: 40px; height: 40px; min-height: 40px; }
+  .text-button { min-height: 36px; }
+  .modal input, .modal select, .nx-auth-card input { min-height: 44px; }
+  .modal-actions button, .nx-auth-actions button { min-height: 44px; }
+  .help-card a { display: inline-flex; align-items: center; min-height: 36px; }
+  .close-modal, .demo-banner button { min-width: 36px; min-height: 36px; }
+}
+
+/* Empty integration table: hide the wide header and let the empty row fill the card on phones. */
+@media (max-width: 700px) {
+  .table-wrap:has(.empty-row) { overflow-x: visible; }
+  .table-wrap:has(.empty-row) table { min-width: 0; width: 100%; }
+  .table-wrap:has(.empty-row) thead { display: none; }
+  .table-wrap:has(.empty-row) .empty-row td { display: block; width: 100%; box-sizing: border-box; }
+  .overview-actions { align-items: stretch; }
+}
+@media (max-width: 380px) {
+  .overview-actions { align-items: stretch; }
+  .overview-actions button { width: 100%; }
 }
