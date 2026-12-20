@@ -320,7 +320,7 @@ Deno.serve(async (req: Request) => {
       const prompt = String(body?.prompt || "").trim();
       if (prompt.length < 20 || prompt.length > MAX_PROMPT) return json({ error: "Describe the task in 20 to 4000 characters." }, 400);
       const proposal = await generateProposal(prompt);
-      const signature = await signProposal(proposal);
+      const signature = await signProposal(proposal, user.id, workspaceId);
       return json({ proposal, signature, model: Deno.env.get("NVIDIA_MODEL") || DEFAULT_MODEL });
     }
     if (action === "approve") {
