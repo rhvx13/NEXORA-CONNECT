@@ -41,7 +41,7 @@ async function callFunction(payload) {
       401: "Your session expired. Sign in again from NEXORA CONNECT.",
       403: "Only a workspace owner or admin can use the development team.",
       429: "The free request limit was reached. Wait a moment and try again.",
-      503: "NVIDIA or GitHub secrets are not configured yet. Follow the setup guide."
+      503: "OpenRouter or GitHub secrets are not configured yet. Follow the setup guide."
     };
     throw new Error(messages[response.status] || data.error || "The AI service could not complete the request.");
   }
