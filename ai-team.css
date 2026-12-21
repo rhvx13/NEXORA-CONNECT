@@ -76,3 +76,113 @@ button{cursor:pointer}
 .hidden{display:none!important}
 @media(max-width:760px){.nx-chat-sidebar{position:fixed;z-index:10;left:0;top:0;bottom:0;transform:translateX(-102%);transition:transform .22s ease;box-shadow:18px 0 45px #0005}.nx-chat-sidebar.open{transform:translateX(0)}.nx-chat-menu,.nx-chat-close-side{display:grid}.nx-chat-topbar{justify-content:flex-start;gap:13px;height:58px;flex-basis:58px}.nx-chat-back-link{margin-left:auto}.nx-chat-content{padding-top:18px}.nx-chat-welcome{padding:22px 0}.nx-chat-suggestions{grid-template-columns:1fr}.nx-chat-suggestion{min-height:70px}.nx-chat-enter-hint{display:none}.nx-chat-composer-wrap{padding-bottom:12px}.nx-chat-message{gap:9px}.nx-chat-avatar{width:28px;height:28px;flex-basis:28px}}
 @media(max-width:390px){.nx-chat-back-link{font-size:9px}.nx-chat-composer{padding:10px}.nx-chat-model-label{font-size:9px}}
+
+
+/* NEXORA CONNECT visual language — refined light canvas + deep green navigation */
+:root{
+  color-scheme:light;
+  --nx-bg:#f3f2ed;
+  --nx-side:#172c28;
+  --nx-panel:#fffefa;
+  --nx-line:#e2e4da;
+  --nx-text:#202c29;
+  --nx-muted:#68756f;
+  --nx-accent:#087f63;
+  --nx-accent2:#06674f;
+}
+html,body{background:var(--nx-bg);color:var(--nx-text)}
+body.nx-chat-page{background:var(--nx-bg);color:var(--nx-text)}
+.nx-chat-app{background:var(--nx-bg);min-height:100svh}
+.nx-chat-sidebar{
+  background:#172c28;color:#e9f1eb;border-right:1px solid #29413a;
+  box-shadow:5px 0 24px rgba(18,39,32,.08);padding:23px 16px 16px
+}
+.nx-chat-side-head{padding:0 5px 24px}
+.nx-chat-brand{color:#f3f7f2;letter-spacing:.075em}
+.nx-chat-brand b,.nx-chat-top-title b{color:#8fc7ad}
+.nx-chat-logo{background:#25463c;box-shadow:none;border:1px solid #3d6255;border-radius:11px;padding:5px}
+.nx-chat-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.nx-chat-new{height:44px;background:#24443a;border:1px solid #3c6656;color:#f4faf5;border-radius:10px}
+.nx-chat-new:hover{background:#2c5144;border-color:#5a8974}
+.nx-chat-new span{color:#a8d9bd}
+.nx-chat-history-label{color:#8da99b}
+.nx-chat-history-item{color:#c1d0c7;border-radius:8px}
+.nx-chat-history-item:hover,.nx-chat-history-item.active{background:#254238;color:#fff}
+.nx-chat-side-bottom{border-color:#315047}
+.nx-chat-account-mark{background:#2b5144;color:#b9e0c9}
+.nx-chat-side-bottom small{color:#a1b7aa}
+.nx-chat-home-link{color:#c4d7cb}
+.nx-chat-main{background:var(--nx-bg)}
+.nx-chat-topbar{
+  height:70px;flex-basis:70px;padding:0 clamp(20px,3vw,42px);
+  background:rgba(243,242,237,.92);border-bottom:1px solid #e4e4da;
+  backdrop-filter:blur(16px)
+}
+.nx-chat-top-title{color:#202c29;font-size:14px}
+.nx-chat-online-dot{background:#087f63;box-shadow:0 0 0 4px rgba(8,127,99,.12)}
+.nx-chat-back-link{color:#087f63;font-weight:700}
+.nx-chat-back-link:hover{color:#06674f}
+.nx-chat-content{width:min(100%,900px);padding:34px clamp(20px,4vw,48px) 22px}
+.nx-chat-welcome{padding:40px 0}
+.nx-chat-welcome-mark{
+  width:60px;height:60px;border-radius:17px;background:#25463c;
+  border:1px solid #3d6255;box-shadow:0 10px 25px rgba(23,58,45,.13);margin-bottom:24px
+}
+.nx-chat-welcome h1{color:#202c29;letter-spacing:-.05em;font-size:clamp(30px,4vw,42px)}
+.nx-chat-welcome>p{color:#68756f;font-size:14px}
+.nx-chat-suggestions{gap:12px;width:min(100%,680px)}
+.nx-chat-suggestion{
+  min-height:94px;padding:17px 17px 16px 48px;background:#fffefa;
+  border:1px solid #e1e4da;border-radius:13px;color:#202c29;
+  box-shadow:0 3px 12px rgba(38,49,41,.035);transition:transform .18s,border-color .18s,box-shadow .18s
+}
+.nx-chat-suggestion:hover{background:#fffefa;border-color:#a8c7b5;transform:translateY(-2px);box-shadow:0 9px 22px rgba(38,70,52,.08)}
+.nx-chat-suggestion>span{left:17px;top:18px;color:#087f63;font-size:18px}
+.nx-chat-suggestion b{font-size:13px;color:#26352f}
+.nx-chat-suggestion small{font-size:11px;color:#78847d}
+.nx-chat-messages{gap:28px}
+.nx-chat-avatar{background:#e2eee6;color:#087f63;border:1px solid #d1e2d6}
+.nx-chat-message.user .nx-chat-avatar{background:#e7e9e1;color:#53645a;border:1px solid #dce0d6}
+.nx-chat-message-name{color:#627168;font-size:11px}
+.nx-chat-message-text{color:#26352f;font-size:14px;line-height:1.8}
+.nx-chat-message.user .nx-chat-message-text{
+  background:#e7eee7;border:1px solid #d8e4d8;color:#25372e;
+  border-radius:15px 5px 15px 15px;padding:12px 15px
+}
+.nx-chat-copy{color:#78847d}
+.nx-chat-copy:hover{color:#087f63}
+.nx-chat-thinking{color:#68756f}
+.nx-chat-thinking i{background:#087f63}
+.nx-chat-error{border:1px solid #e6c9c2;background:#fff4f0;color:#984d40;border-radius:10px}
+.nx-chat-composer-wrap{width:min(100%,900px);padding:0 clamp(20px,4vw,48px) 18px}
+.nx-chat-composer{
+  padding:14px 15px 12px;background:#fffefa;border:1px solid #dfe3d9;
+  border-radius:15px;box-shadow:0 7px 25px rgba(38,49,41,.07)
+}
+.nx-chat-composer:focus-within{border-color:#80b69a;box-shadow:0 0 0 3px rgba(8,127,99,.10),0 7px 25px rgba(38,49,41,.06)}
+.nx-chat-composer textarea{color:#26352f;font-size:14px}
+.nx-chat-composer textarea::placeholder{color:#89948d}
+.nx-chat-model-label{color:#748078;font-size:11px}
+.nx-chat-model-label span{background:#087f63;box-shadow:0 0 0 4px rgba(8,127,99,.10)}
+.nx-chat-enter-hint{color:#89948d;font-size:10px}
+.nx-chat-send{width:38px;height:38px;border-radius:10px;background:#087f63;color:#fff;font-size:23px;transition:background .18s,transform .18s}
+.nx-chat-send:hover{background:#06674f;transform:translateY(-1px)}
+.nx-chat-send:disabled{background:#9bb9aa;color:#fff}
+.nx-chat-disclaimer{color:#89948d;font-size:10px}
+.nx-chat-icon-btn{border-color:#dce2d9;color:#53645a;background:#fffefa}
+.nx-chat-icon-btn:hover{border-color:#9ebba8;color:#087f63}
+@media(max-width:760px){
+  .nx-chat-sidebar{box-shadow:18px 0 45px rgba(16,38,29,.2)}
+  .nx-chat-topbar{height:62px;flex-basis:62px;padding:0 15px}
+  .nx-chat-content{padding:20px 16px 16px}
+  .nx-chat-welcome{padding:25px 0}
+  .nx-chat-suggestions{grid-template-columns:1fr}
+  .nx-chat-suggestion{min-height:78px}
+  .nx-chat-composer-wrap{padding:0 12px 12px}
+  .nx-chat-composer{padding:11px 12px 10px}
+  .nx-chat-enter-hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .nx-chat-suggestion,.nx-chat-send,.nx-chat-sidebar{transition:none}
+  .nx-chat-thinking i{animation:none}
+}
