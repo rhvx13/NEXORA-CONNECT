@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ORIGIN = "https://rhvx13.github.io";
 const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
-const MODEL = "openrouter/free";
+const MODEL = "openai/gpt-oss-20b:free";
 const rateLimits = new Map<string, { count: number; resetAt: number }>();
 
 const corsHeaders = {
@@ -112,7 +112,7 @@ async function chat(messages: Array<{ role: "user" | "assistant"; content: strin
       max_tokens: 3000,
       stream: false
     }),
-    signal: AbortSignal.timeout(90000)
+    signal: AbortSignal.timeout(65000)
   });
 
   if (!response.ok) {
