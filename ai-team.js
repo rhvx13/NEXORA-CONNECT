@@ -59,12 +59,26 @@ function renderHistory(){
     button.addEventListener("click",()=>{activeId=c.id;renderChat();renderHistory();closeSidebar();});host.appendChild(button);
   });
 }
+function getAccountInitials(){
+  try{
+    const session=JSON.parse(localStorage.getItem(NX_AI_SESSION_KEY)||"null");
+    const user=session?.user||{};
+    const fullName=String(user.user_metadata?.full_name||user.user_metadata?.name||user.user_metadata?.display_name||"").trim();
+    const source=fullName||String(user.email||"").split("@")[0].replace(/[._-]+/g," ").trim();
+    const parts=source.split(/\s+/).filter(Boolean);
+    if(parts.length>1)return (Array.from(parts[0])[0]+Array.from(parts[1])[0]).toLocaleUpperCase();
+    return Array.from(parts[0]||"U").slice(0,2).join("").toLocaleUpperCase();
+  }catch{return "U";}
+}
 function addMessage(role,content){
   const row=document.createElement("article");row.className="nx-chat-message "+role;
-  const avatar=document.createElement("div");avatar.className="nx-chat-avatar";avatar.textContent=role==="assistant"?"N":"You";
+  const avatar=document.createElement("div");avatar.className="nx-chat-avatar";
+  if(role==="assistant"){
+    const logo=document.createElement("img");logo.src="favicon.svg";logo.alt="NEXORA";logo.className="nx-chat-avatar-logo";avatar.append(logo);
+  }else avatar.textContent=getAccountInitials();
   const body=document.createElement("div");body.className="nx-chat-message-body";
-  const name=document.createElement("div");name.className="nx-chat-message-name";name.textContent=role==="assistant"?"NEXORA AI":"You";
-  const text=document.createElement("div");text.className="nx-chat-message-text";text.textContent=escapeText(content);
+  const name=document.createElement("div");name.className="nx-chat-message-name";name.textContent=role==="assistant"?"NEXORA AI":getAccountInitials();
+  const text=document.createElement("div");text.className="nx-chat-message-text";text.dir="auto";text.lang="auto";text.textContent=escapeText(content);
   body.append(name,text);
   if(role==="assistant"){
     const actions=document.createElement("div");actions.className="nx-chat-message-actions";
