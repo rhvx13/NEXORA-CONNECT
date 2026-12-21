@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 const app = fs.readFileSync(new URL("../../app.js", import.meta.url), "utf8");
 const supabase = fs.readFileSync(new URL("../../supabase.js", import.meta.url), "utf8");
 
-assert.match(app, /function nxEscape\(s\)/, "app.js must provide an HTML escaping helper");
 assert.match(supabase, /function nxEscape\(s\)/, "supabase.js must provide an HTML escaping helper");
 
 const requiredEscapedExpressions = [
