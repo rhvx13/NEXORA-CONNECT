@@ -126,7 +126,7 @@ async function sendMessage(value){
   $("nxChatInput").value="";resizeInput();
   setBusy(true);showThinking();$("nxChatError").classList.add("hidden");
   try{
-    const requestChat=async token=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),75000);try{return await fetch(NX_AI_FUNCTION,{method:"POST",headers:{"Content-Type":"application/json","apikey":NX_AI_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"chat",workspace_id:context.workspaceId,messages:conversation.messages.slice(-20)},signal:controller.signal});}finally{clearTimeout(timer);}};
+    const requestChat=async token=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),75000);try{return await fetch(NX_AI_FUNCTION,{method:"POST",headers:{"Content-Type":"application/json","apikey":NX_AI_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"chat",workspace_id:context.workspaceId,messages:conversation.messages.slice(-20)}),signal:controller.signal});}finally{clearTimeout(timer);}};
     let response=await requestChat(context.session.access_token);
     if(response.status===401){
       context.session=await refreshSession(context.session);
