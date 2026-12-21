@@ -1537,3 +1537,98 @@ button.auth-button:not(:has(svg))::before,
   .topbar-actions .auth-button { max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
 }
 
+
+
+/* Final responsive topbar layout: no collisions at browser zoom or desktop-site changes. */
+.topbar {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.topbar > * { min-width: 0; }
+.breadcrumb {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 70%;
+  gap: 8px;
+}
+.auth-user {
+  display: block;
+  min-width: 0;
+  max-width: min(18vw, 190px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar-actions > * { flex: 0 1 auto; min-width: 0; }
+@media (max-width: 1200px) {
+  .topbar {
+    min-height: 58px;
+    height: auto;
+    padding-top: 9px;
+    padding-bottom: 9px;
+    flex-wrap: wrap;
+    row-gap: 7px;
+  }
+  .breadcrumb {
+    flex: 1 1 100%;
+    width: 100%;
+    white-space: nowrap;
+  }
+  .topbar-actions {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .auth-user { display: none !important; }
+  .environment, .top-avatar { display: none !important; }
+  select.auth-button { max-width: 145px; }
+}
+@media (max-width: 700px) {
+  .topbar {
+    min-height: 50px;
+    padding: 5px 10px;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .breadcrumb {
+    flex: 1 1 auto;
+    width: auto;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-actions {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 62%;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .topbar-actions .auth-button {
+    max-width: 124px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 420px) {
+  .topbar { padding-left: 8px; padding-right: 8px; gap: 4px; }
+  .breadcrumb { font-size: 0; }
+  .breadcrumb b { font-size: 12px; }
+  .topbar-actions { max-width: 66%; gap: 3px; }
+  .topbar-actions .auth-button { max-width: 112px; padding-left: 7px; padding-right: 7px; font-size: 10px; }
+}
