@@ -183,6 +183,9 @@ async function chat(messages: Array<{ role: "user" | "assistant"; content: strin
       return { reply: reply.trim(), model: actualModel };
     } catch (error) {
       lastFailure = error instanceof Error ? error.message : "Unknown provider error";
+      if (lastFailure === "OPENROUTER_INVALID_KEY" || lastFailure === "OPENROUTER_ACCOUNT_LIMIT") {
+        throw error;
+      }
       console.warn("OPENROUTER_MODEL_TIMEOUT_OR_ERROR", model, lastFailure.slice(0, 180));
     }
   }
