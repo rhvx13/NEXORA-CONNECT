@@ -126,7 +126,7 @@ async function sendMessage(value){
   $("nxChatInput").value="";resizeInput();
   setBusy(true);showThinking();$("nxChatError").classList.add("hidden");
   try{
-    const requestChat=async token=>fetch(NX_AI_FUNCTION,{method:"POST",headers:{"Content-Type":"application/json","apikey":NX_AI_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"chat",workspace_id:context.workspaceId,messages:conversation.messages.slice(-20)})});
+    const requestChat=async token=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),75000);try{return await fetch(NX_AI_FUNCTION,{method:"POST",headers:{"Content-Type":"application/json","apikey":NX_AI_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"chat",workspace_id:context.workspaceId,messages:conversation.messages.slice(-20)},signal:controller.signal});}finally{clearTimeout(timer);}};
     let response=await requestChat(context.session.access_token);
     if(response.status===401){
       context.session=await refreshSession(context.session);
@@ -137,7 +137,8 @@ async function sendMessage(value){
     const answer=String(data.reply||"").trim();if(!answer)throw new Error("NEXORA AI returned an empty answer. Try again.");
     conversation.messages.push({role:"assistant",content:answer});conversation.updatedAt=Date.now();saveHistory();renderChat();renderHistory();
   }catch(error){
-    conversation.messages.pop();saveHistory();renderChat();showError(error.message||"Connection failed. Please try again.");
+    const message=error.name==="AbortError"?"The AI service took too long to respond. Your message is saved; please try again.":(error.message||"Connection failed. Your message is saved; please try again.");
+    conversation.messages.push({role:"assistant",content:"Unable to answer: "+message});saveHistory();renderChat();showError(message);
   }finally{setBusy(false);$("nxChatInput").focus();}
 }
 function resizeInput(){const input=$("nxChatInput");input.style.height="auto";input.style.height=Math.min(input.scrollHeight,190)+"px";}
