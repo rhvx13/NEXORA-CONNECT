@@ -154,7 +154,9 @@ async function sendMessage(value){
     conversation.messages.push({role:"assistant",content:answer});conversation.updatedAt=Date.now();saveHistory();renderChat();renderHistory();
   }catch(error){
     const message=error.name==="AbortError"?"The AI service took too long to respond. Your message is saved; please try again.":(error.message||"Connection failed. Your message is saved; please try again.");
-    conversation.messages.push({role:"assistant",content:"Unable to answer: "+message});saveHistory();renderChat();showError(message);
+    // A failed provider request is not an assistant reply. Keep only the user's
+    // message in history so a later question cannot treat an error as AI context.
+    saveHistory();renderChat();showError(message);
   }finally{setBusy(false);$("nxChatInput").focus();}
 }
 function resizeInput(){const input=$("nxChatInput");input.style.height="auto";input.style.height=Math.min(input.scrollHeight,190)+"px";}
