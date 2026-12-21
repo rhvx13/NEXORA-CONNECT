@@ -38,7 +38,7 @@ function publishableKey(): string {
 
 async function requireWorkspaceMember(req: Request, workspaceId: string) {
   const authorization = req.headers.get("Authorization") || "";
-  const token = authorization.replace(/^Bearer\\s+/i, "");
+  const token = authorization.replace(/^Bearer\s+/i, "");
   if (!token || token === authorization) throw new Error("UNAUTHENTICATED");
   const client = createClient(env("SUPABASE_URL"), publishableKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -94,7 +94,7 @@ async function chat(messages: Array<{ role: "user" | "assistant"; content: strin
     "Be honest about uncertainty and never claim to have performed actions you did not perform.",
     "Use readable plain text. For code requests, provide correct code with concise explanations.",
     "Do not claim to be ChatGPT, Claude, or Gemini. Your name is NEXORA AI."
-  ].join("\\n");
+  ].join("\n");
 
   const response = await fetch(OPENROUTER_ENDPOINT, {
     method: "POST",
