@@ -301,3 +301,36 @@ body.nx-chat-page .nx-chat-top-logo img{display:block!important;width:100%!impor
  .nx-chat-model-picker select{width:100px!important;max-width:100px!important;font-size:9px!important;padding:4px 15px 4px 6px!important}
  .nx-chat-composer-bottom{right:9px!important;bottom:7px!important}
 }
+
+
+/* Conversation management and refreshed chat styling */
+.nx-chat-history-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:28px 8px 10px}
+.nx-chat-history-heading .nx-chat-history-label{margin:0}
+.nx-chat-clear-all{border:0;background:transparent;color:#b6cbbd;font-size:10px;font-weight:650;padding:5px 2px}
+.nx-chat-clear-all:hover:not(:disabled){color:#fff;text-decoration:underline}
+.nx-chat-clear-all:disabled{opacity:.35;cursor:default}
+.nx-chat-history{gap:5px}
+.nx-chat-history-row{display:flex;align-items:center;gap:4px;min-width:0;padding:2px;border:1px solid transparent;border-radius:10px;transition:background .16s,border-color .16s}
+.nx-chat-history-row:hover,.nx-chat-history-row.active{background:#254238;border-color:#35594b}
+.nx-chat-history-item{flex:1;min-width:0;padding:9px 8px;background:transparent!important;border-radius:7px!important;color:#d0ddd4!important}
+.nx-chat-history-row.active .nx-chat-history-item{color:#fff!important}
+.nx-chat-delete{flex:0 0 27px;width:27px;height:27px;display:grid;place-items:center;border:0;border-radius:7px;background:transparent;color:#a9c0b2;font-size:18px;line-height:1;opacity:0;transition:opacity .15s,background .15s,color .15s}
+.nx-chat-history-row:hover .nx-chat-delete,.nx-chat-history-row:focus-within .nx-chat-delete{opacity:1}
+.nx-chat-delete:hover{background:#f9e9e5;color:#a64d3e}
+.nx-chat-tools-row{gap:0!important}
+.nx-chat-composer{border-radius:18px!important;box-shadow:0 10px 34px rgba(27,52,39,.09)!important}
+.nx-chat-message{gap:14px!important}
+.nx-chat-message-body{max-width:min(100%,760px)!important}
+.nx-chat-message.assistant .nx-chat-message-text{padding:2px 0 0}
+.nx-chat-message.user .nx-chat-message-text{border-radius:17px 6px 17px 17px!important;padding:13px 16px!important;box-shadow:0 2px 7px rgba(31,53,39,.045)}
+.nx-chat-avatar{box-shadow:0 1px 3px rgba(22,48,34,.06)}
+.nx-chat-copy{padding:5px 8px;border:1px solid transparent;border-radius:7px}
+.nx-chat-copy:hover{background:#edf3ed;border-color:#dce8dd}
+.nx-chat-welcome h1{font-weight:650;letter-spacing:-.055em}
+.nx-chat-composer textarea{padding-right:5px!important}
+@media(max-width:760px){
+ .nx-chat-history-heading{margin-top:24px}
+ .nx-chat-delete{opacity:1}
+ .nx-chat-message{gap:9px!important}
+ .nx-chat-message.user .nx-chat-message-text{padding:11px 13px!important}
+}
