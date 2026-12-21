@@ -242,3 +242,17 @@ body.nx-chat-page{background:var(--nx-bg);color:var(--nx-text)}
 .nx-chat-message.user .nx-chat-message-name{display:none!important}
 .nx-chat-top-logo{width:32px!important;height:32px!important;flex:0 0 32px!important;overflow:hidden!important;border-radius:50%!important}
 .nx-chat-top-logo img,.nx-chat-logo img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+
+
+/* Hard stop: welcome area must never render a brand image or logo artwork */
+body.nx-chat-page .nx-chat-welcome img,
+body.nx-chat-page .nx-chat-welcome picture,
+body.nx-chat-page .nx-chat-welcome svg,
+body.nx-chat-page .nx-chat-welcome .nx-chat-logo,
+body.nx-chat-page .nx-chat-welcome .nx-chat-welcome-mark,
+body.nx-chat-page .nx-chat-welcome [class*="logo"],
+body.nx-chat-page .nx-chat-welcome [id*="logo"]{display:none!important;visibility:hidden!important;width:0!important;height:0!important;max-width:0!important;max-height:0!important;opacity:0!important}
+body.nx-chat-page .nx-chat-welcome::before,
+body.nx-chat-page .nx-chat-welcome::after{content:none!important;display:none!important}
+body.nx-chat-page .nx-chat-top-logo{display:grid!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;overflow:hidden!important;border-radius:50%!important}
+body.nx-chat-page .nx-chat-top-logo img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
