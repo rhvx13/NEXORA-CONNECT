@@ -1,181 +1,99 @@
-const NX_AI_URL = "https://eedjvenirllpcwaasbjn.supabase.co";
-const NX_AI_KEY = "sb_publishable_T3tUbLp25AUuUwWO25CbOw_iw6YDWN2";
-const NX_AI_SESSION_KEY = "nexora_auth_session_v1";
-const NX_AI_WORKSPACE_KEY = "nx_active_workspace";
-const NX_AI_FUNCTION = NX_AI_URL + "/functions/v1/nexora-ai-dev";
-const NX_AI_STORAGE = "nexora_ai_dev_proposal_v1";
-const $ = (id) => document.getElementById(id);
-let currentProposal = null;
-let currentSignature = null;
+const NX_AI_URL="https://eedjvenirllpcwaasbjn.supabase.co";
+const NX_AI_KEY="sb_publishable_T3tUbLp25AUuUwWO25CbOw_iw6YDWN2";
+const NX_AI_SESSION_KEY="nexora_auth_session_v1";
+const NX_AI_WORKSPACE_KEY="nx_active_workspace";
+const NX_AI_FUNCTION=NX_AI_URL+"/functions/v1/nexora-ai-dev";
+const NX_AI_HISTORY_KEY="nexora_ai_chat_history_v1";
+const $=id=>document.getElementById(id);
+let conversations=[];
+let activeId=null;
+let busy=false;
 
-function getContext() {
-  try {
-    const session = JSON.parse(localStorage.getItem(NX_AI_SESSION_KEY) || "null");
-    const workspaceId = localStorage.getItem(NX_AI_WORKSPACE_KEY);
-    if (!session || !session.access_token) throw new Error("Sign in to NEXORA CONNECT first.");
-    if (!workspaceId) throw new Error("Select a workspace in NEXORA CONNECT first.");
-    if (session.expires_at && Number(session.expires_at) <= Math.floor(Date.now() / 1000)) {
-      throw new Error("Your session may have expired. Return to NEXORA CONNECT and sign in again.");
-    }
-    return { session, workspaceId };
-  } catch (error) {
-    if (error instanceof SyntaxError) throw new Error("Your saved session could not be read. Sign in again from NEXORA CONNECT.");
-    throw error;
-  }
+function readContext(){
+  let session;
+  try{session=JSON.parse(localStorage.getItem(NX_AI_SESSION_KEY)||"null");}
+  catch{throw new Error("Your saved sign-in session could not be read. Sign in again from NEXORA CONNECT.");}
+  const workspaceId=localStorage.getItem(NX_AI_WORKSPACE_KEY);
+  if(!session?.access_token)throw new Error("Sign in to NEXORA CONNECT before chatting.");
+  if(!workspaceId)throw new Error("Choose a workspace in NEXORA CONNECT before chatting.");
+  if(session.expires_at&&Number(session.expires_at)<=Math.floor(Date.now()/1000))throw new Error("Your session expired. Sign in again from NEXORA CONNECT.");
+  return{session,workspaceId};
 }
-
-async function callFunction(payload) {
-  const { session } = getContext();
-  const response = await fetch(NX_AI_FUNCTION, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": NX_AI_KEY,
-      "Authorization": "Bearer " + session.access_token
-    },
-    body: JSON.stringify(payload)
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const messages = {
-      401: "Your session expired. Sign in again from NEXORA CONNECT.",
-      403: "Only a workspace owner or admin can use the development team.",
-      429: "The free request limit was reached. Wait a moment and try again.",
-      503: "OpenRouter or GitHub secrets are not configured yet. Follow the setup guide."
-    };
-    throw new Error(messages[response.status] || data.error || "The AI service could not complete the request.");
-  }
-  return data;
+function loadHistory(){
+  try{const saved=JSON.parse(localStorage.getItem(NX_AI_HISTORY_KEY)||"[]");conversations=Array.isArray(saved)?saved.filter(c=>c&&Array.isArray(c.messages)):[];}catch{conversations=[];}
 }
-
-function setMessage(message, isError) {
-  $("nxAiMessage").textContent = message;
-  $("nxAiMessage").classList.toggle("is-error", !!isError);
-}
-
-function renderList(id, items, fallback) {
-  const host = $(id);
-  host.replaceChildren();
-  (Array.isArray(items) && items.length ? items : [fallback]).forEach((item) => {
-    const li = document.createElement("li");
-    li.textContent = String(item);
-    host.appendChild(li);
+function saveHistory(){try{localStorage.setItem(NX_AI_HISTORY_KEY,JSON.stringify(conversations.slice(0,30)));}catch{}}
+function activeConversation(){return conversations.find(c=>c.id===activeId)||null;}
+function escapeText(value){return String(value??"");}
+function renderHistory(){
+  const host=$("nxChatHistory");host.replaceChildren();
+  conversations.slice().reverse().forEach(c=>{
+    const button=document.createElement("button");button.type="button";button.className="nx-chat-history-item"+(c.id===activeId?" active":"");button.textContent=c.title||"New conversation";button.title=button.textContent;
+    button.addEventListener("click",()=>{activeId=c.id;renderChat();renderHistory();closeSidebar();});host.appendChild(button);
   });
 }
-
-function showProposal(proposal, signature) {
-  currentProposal = proposal;
-  currentSignature = signature;
-  $("nxAiSummary").textContent = proposal.summary || "Development proposal";
-  renderList("nxAiPlan", proposal.plan, "Review the proposed changes.");
-  renderList("nxAiTests", proposal.tests, "Run the repository's existing automated checks.");
-  renderList("nxAiRisks", proposal.risks, "No additional risks were reported; review the diff carefully.");
-  const files = $("nxAiFiles");
-  files.replaceChildren();
-  (proposal.edits || []).forEach((edit) => {
-    const details = document.createElement("details");
-    details.className = "nx-ai-file";
-    const summary = document.createElement("summary");
-    summary.textContent = edit.path + " — " + (edit.purpose || "Existing-file edit");
-    const pre = document.createElement("pre");
-    pre.textContent = "EXACT MATCH TO REPLACE:\n" + edit.search + "\n\nPROPOSED REPLACEMENT:\n" + edit.replace;
-    details.append(summary, pre);
-    files.appendChild(details);
-  });
-  (proposal.files || []).forEach((file) => {
-    const details = document.createElement("details");
-    details.className = "nx-ai-file";
-    const summary = document.createElement("summary");
-    summary.textContent = file.path + " — " + (file.purpose || "New file");
-    const pre = document.createElement("pre");
-    pre.textContent = "NEW FILE CONTENT:\n" + file.content;
-    details.append(summary, pre);
-    files.appendChild(details);
-  });
-  $("nxAiFileCount").textContent = String((proposal.edits || []).length) + " edit(s) · " + String((proposal.files || []).length) + " new file(s)";
-  $("nxAiProposal").classList.remove("hidden");
-  $("nxAiResult").classList.add("hidden");
-  try { sessionStorage.setItem(NX_AI_STORAGE, JSON.stringify({ proposal, signature })); } catch (_) {}
-  $("nxAiProposal").scrollIntoView({ behavior: "smooth", block: "start" });
+function addMessage(role,content){
+  const row=document.createElement("article");row.className="nx-chat-message "+role;
+  const avatar=document.createElement("div");avatar.className="nx-chat-avatar";avatar.textContent=role==="assistant"?"N":"You";
+  const body=document.createElement("div");body.className="nx-chat-message-body";
+  const name=document.createElement("div");name.className="nx-chat-message-name";name.textContent=role==="assistant"?"NEXORA AI":"You";
+  const text=document.createElement("div");text.className="nx-chat-message-text";text.textContent=escapeText(content);
+  body.append(name,text);
+  if(role==="assistant"){
+    const actions=document.createElement("div");actions.className="nx-chat-message-actions";
+    const copy=document.createElement("button");copy.type="button";copy.className="nx-chat-copy";copy.textContent="Copy";
+    copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(content);copy.textContent="Copied";setTimeout(()=>copy.textContent="Copy",1200);}catch{copy.textContent="Copy unavailable";}});
+    actions.append(copy);body.append(actions);
+  }
+  row.append(avatar,body);$("nxChatMessages").append(row);
 }
-
-$("nxAiPrompt").addEventListener("input", () => {
-  $("nxAiCount").textContent = $("nxAiPrompt").value.length + " / 4000";
-});
-
-$("nxAiGenerate").addEventListener("click", async () => {
-  const prompt = $("nxAiPrompt").value.trim();
-  if (prompt.length < 20) {
-    setMessage("Describe the expected change in at least 20 characters.", true);
-    return;
-  }
-  let context;
-  try { context = getContext(); } catch (error) { setMessage(error.message, true); return; }
-  const button = $("nxAiGenerate");
-  button.disabled = true;
-  button.textContent = "Planning and generating…";
-  setMessage("NEXORA AI is preparing a plan and reviewable file changes. This can take a little time.", false);
-  try {
-    const data = await callFunction({ action: "propose", workspace_id: context.workspaceId, prompt });
-    showProposal(data.proposal, data.signature);
-    setMessage("Proposal ready. Review every file, test, and risk before approving.", false);
-  } catch (error) {
-    setMessage(error.message || "Proposal generation failed.", true);
-  } finally {
-    button.disabled = false;
-    button.innerHTML = "Generate development proposal <span>→</span>";
-  }
-});
-
-$("nxAiReject").addEventListener("click", () => {
-  currentProposal = null;
-  currentSignature = null;
-  try { sessionStorage.removeItem(NX_AI_STORAGE); } catch (_) {}
-  $("nxAiProposal").classList.add("hidden");
-  setMessage("Proposal rejected. No repository changes were made.", false);
-});
-
-$("nxAiApprove").addEventListener("click", async () => {
-  if (!currentProposal || !currentSignature) {
-    setMessage("There is no proposal ready for approval.", true);
-    return;
-  }
-  const confirmed = window.confirm("Approve these exact files and create a DRAFT pull request on GitHub? Nothing will be merged or deployed.");
-  if (!confirmed) return;
-  let context;
-  try { context = getContext(); } catch (error) { setMessage(error.message, true); return; }
-  const button = $("nxAiApprove");
-  button.disabled = true;
-  button.textContent = "Creating draft pull request…";
-  try {
-    const result = await callFunction({
-      action: "approve",
-      workspace_id: context.workspaceId,
-      proposal: currentProposal,
-      signature: currentSignature
-    });
-    $("nxAiProposal").classList.add("hidden");
-    $("nxAiResult").classList.remove("hidden");
-    $("nxAiResultText").textContent = "A draft pull request was created. Review the complete diff and wait for all GitHub checks before considering a merge.";
-    $("nxAiPrLink").href = result.pull_request_url;
-    try { sessionStorage.removeItem(NX_AI_STORAGE); } catch (_) {}
-    $("nxAiResult").scrollIntoView({ behavior: "smooth", block: "start" });
-  } catch (error) {
-    setMessage(error.message || "Could not create the draft pull request.", true);
-  } finally {
-    button.disabled = false;
-    button.innerHTML = "Approve and create draft PR <span>→</span>";
-  }
-});
-
-try {
-  const saved = JSON.parse(sessionStorage.getItem(NX_AI_STORAGE) || "null");
-  if (saved && saved.proposal && saved.signature) showProposal(saved.proposal, saved.signature);
-} catch (_) {}
-
-try {
-  getContext();
-  setMessage("Workspace session detected. Your requests will be checked against workspace permissions.", false);
-} catch (error) {
-  setMessage(error.message, true);
+function renderChat(){
+  const conversation=activeConversation();
+  $("nxChatMessages").replaceChildren();
+  $("nxChatWelcome").classList.toggle("hidden",!!(conversation&&conversation.messages.length));
+  if(conversation)conversation.messages.forEach(m=>addMessage(m.role,m.content));
+  $("nxChatError").classList.add("hidden");
+  requestAnimationFrame(()=>{$("nxChatMessages").scrollTop=$("nxChatMessages").scrollHeight;});
 }
+function newChat(){
+  activeId=null;renderChat();renderHistory();$("nxChatInput").focus();closeSidebar();
+}
+function closeSidebar(){$("nxChatSidebar").classList.remove("open");}
+function showError(message){$("nxChatError").textContent=message;$("nxChatError").classList.remove("hidden");}
+function setBusy(value){busy=value;$("nxChatSend").disabled=value;$("nxChatInput").disabled=value;$("nxChatSend").textContent=value?"…":"↑";}
+function showThinking(){
+  const row=document.createElement("div");row.className="nx-chat-thinking";row.id="nxChatThinking";
+  row.append("NEXORA AI is thinking ");for(let i=0;i<3;i++){const dot=document.createElement("i");row.append(dot);}
+  $("nxChatMessages").append(row);row.scrollIntoView({block:"end"});
+}
+async function sendMessage(value){
+  const content=value.trim();if(!content||busy)return;
+  let context;try{context=readContext();}catch(error){showError(error.message);return;}
+  if(!activeConversation()){
+    const c={id:crypto.randomUUID(),title:content.slice(0,48),messages:[],updatedAt:Date.now()};conversations.push(c);activeId=c.id;
+  }
+  const conversation=activeConversation();
+  conversation.messages.push({role:"user",content});
+  conversation.updatedAt=Date.now();
+  saveHistory();renderHistory();renderChat();
+  $("nxChatInput").value="";resizeInput();
+  setBusy(true);showThinking();$("nxChatError").classList.add("hidden");
+  try{
+    const response=await fetch(NX_AI_FUNCTION,{method:"POST",headers:{"Content-Type":"application/json","apikey":NX_AI_KEY,"Authorization":"Bearer "+context.session.access_token},body:JSON.stringify({action:"chat",workspace_id:context.workspaceId,messages:conversation.messages.slice(-20)})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"NEXORA AI could not answer. Please try again.");
+    const answer=String(data.reply||"").trim();if(!answer)throw new Error("NEXORA AI returned an empty answer. Try again.");
+    conversation.messages.push({role:"assistant",content:answer});conversation.updatedAt=Date.now();saveHistory();renderChat();renderHistory();
+  }catch(error){
+    conversation.messages.pop();saveHistory();renderChat();showError(error.message||"Connection failed. Please try again.");
+  }finally{setBusy(false);$("nxChatInput").focus();}
+}
+function resizeInput(){const input=$("nxChatInput");input.style.height="auto";input.style.height=Math.min(input.scrollHeight,190)+"px";}
+$("nxChatForm").addEventListener("submit",event=>{event.preventDefault();sendMessage($("nxChatInput").value);});
+$("nxChatInput").addEventListener("input",resizeInput);
+$("nxChatInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();$("nxChatForm").requestSubmit();}});
+$("nxChatNew").addEventListener("click",newChat);
+$("nxChatMenu").addEventListener("click",()=>$("nxChatSidebar").classList.add("open"));
+$("nxChatCloseSide").addEventListener("click",closeSidebar);
+document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{ $("nxChatInput").value=button.dataset.prompt;$("nxChatInput").focus();resizeInput();}));
+loadHistory();renderHistory();renderChat();
