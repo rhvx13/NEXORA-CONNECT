@@ -275,3 +275,29 @@ body.nx-chat-page .nx-chat-top-logo img{display:block!important;width:100%!impor
 .nx-chat-attachment-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
 .nx-chat-attachment-chip button{border:0;background:transparent;color:#8b655e;font-size:15px;padding:0 2px}
 @media(max-width:760px){.nx-chat-tools-row{gap:9px}.nx-chat-model-picker{font-size:9px}.nx-chat-model-picker select{max-width:145px}}
+
+
+/* Compact composer controls anchored neatly in the lower-left corner */
+.nx-chat-composer{position:relative!important;padding:12px 13px 54px!important}
+.nx-chat-composer textarea{display:block!important;width:100%!important;min-height:44px!important;padding:4px 3px 10px!important}
+.nx-chat-tools-row{position:absolute!important;left:12px!important;bottom:10px!important;display:flex!important;align-items:center!important;gap:7px!important;margin:0!important;min-height:27px!important;z-index:5}
+.nx-chat-plus-wrap{position:relative!important;width:26px!important;height:26px!important}
+.nx-chat-plus{width:26px!important;height:26px!important;min-width:26px!important;padding:0!important;border:1px solid #cbd8ce!important;border-radius:8px!important;background:#f3f7f2!important;color:#087f63!important;font-family:Arial,sans-serif!important;font-size:0!important;font-weight:500!important;line-height:1!important;transform:none!important}
+.nx-chat-plus::before{content:"+"!important;display:block!important;font-size:21px!important;line-height:22px!important;font-weight:400!important}
+.nx-chat-plus:hover,.nx-chat-plus[aria-expanded="true"]{background:#e7f1e8!important;transform:none!important}
+.nx-chat-plus-menu{left:0!important;bottom:34px!important;width:145px!important;padding:4px!important}
+.nx-chat-plus-menu button{gap:8px!important;padding:8px!important;font-size:11px!important}
+.nx-chat-model-picker{gap:5px!important;font-size:9px!important;white-space:nowrap!important}
+.nx-chat-model-picker select{max-width:112px!important;width:112px!important;padding:5px 18px 5px 7px!important;font-size:10px!important;border-radius:7px!important}
+.nx-chat-attachment-preview{margin:0 0 8px!important}
+.nx-chat-attachment-chip{padding:4px 7px!important;font-size:9px!important}
+.nx-chat-composer-bottom{position:absolute!important;right:12px!important;bottom:8px!important;display:flex!important;align-items:center!important;gap:8px!important}
+@media(max-width:760px){
+ .nx-chat-composer{padding:10px 10px 48px!important}
+ .nx-chat-tools-row{left:10px!important;bottom:9px!important;gap:6px!important}
+ .nx-chat-plus-wrap,.nx-chat-plus{width:25px!important;height:25px!important;min-width:25px!important}
+ .nx-chat-plus::before{font-size:20px!important;line-height:21px!important}
+ .nx-chat-model-picker{font-size:8px!important}
+ .nx-chat-model-picker select{width:100px!important;max-width:100px!important;font-size:9px!important;padding:4px 15px 4px 6px!important}
+ .nx-chat-composer-bottom{right:9px!important;bottom:7px!important}
+}
