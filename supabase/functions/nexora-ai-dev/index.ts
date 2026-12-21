@@ -98,7 +98,7 @@ async function chat(messages: Array<{ role: "user" | "assistant"; content: strin
     "Be honest about uncertainty and never claim to have performed actions you did not perform.",
     "Use readable plain text. For code requests, provide correct code with concise explanations.",
     "Do not claim to be ChatGPT, Claude, or Gemini. Your name is NEXORA AI."
-  ].join("\\n");
+  ].join("\n");
 
   let lastFailure = "No free model was available.";
   for (const model of MODELS) {
