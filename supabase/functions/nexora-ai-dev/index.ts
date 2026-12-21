@@ -4,7 +4,7 @@ const ORIGIN = "https://rhvx13.github.io";
 const REPOSITORY = "rhvx13/NEXORA-CONNECT";
 const BASE_BRANCH = "main";
 const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
-const DEFAULT_MODEL = "openai/gpt-oss-20b:free";
+const DEFAULT_MODEL = "openrouter/free";
 const MAX_PROMPT = 4000;
 const MAX_FILES = 4;
 const MAX_EDITS = 8;
@@ -188,7 +188,7 @@ async function getRepoContext() {
 async function generateProposal(prompt: string) {
   env("NEXORA_GITHUB_TOKEN");
   const apiKey = env("OPENROUTER_API_KEY");
-  const model = Deno.env.get("OPENROUTER_MODEL") || DEFAULT_MODEL;
+  const model = DEFAULT_MODEL;
   const context = await getRepoContext();
   const system = [
     "You are NEXORA AI, a supervised software development team for NEXORA CONNECT.",
@@ -321,7 +321,7 @@ Deno.serve(async (req: Request) => {
       if (prompt.length < 20 || prompt.length > MAX_PROMPT) return json({ error: "Describe the task in 20 to 4000 characters." }, 400);
       const proposal = await generateProposal(prompt);
       const signature = await signProposal(proposal, user.id, workspaceId);
-      return json({ proposal, signature, model: Deno.env.get("OPENROUTER_MODEL") || DEFAULT_MODEL });
+      return json({ proposal, signature, model: DEFAULT_MODEL });
     }
     if (action === "approve") {
       const proposal = body?.proposal;
