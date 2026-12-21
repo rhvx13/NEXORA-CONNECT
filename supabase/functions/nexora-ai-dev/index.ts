@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ORIGIN = "https://rhvx13.github.io";
 const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
-const MODELS = [
+const PREFERRED_FREE_MODELS = [
   "openrouter/free",
   "qwen/qwen3-32b:free",
   "meta-llama/llama-3.3-70b-instruct:free",
@@ -88,6 +88,38 @@ function validateMessages(input: unknown): Array<{ role: "user" | "assistant"; c
   return messages;
 }
 
+async function discoverFreeModels(apiKey: string): Promise<string[]> {
+  try {
+    const response = await fetch("https://openrouter.ai/api/v1/models", {
+      headers: {
+        "Authorization": "Bearer " + apiKey,
+        "Accept": "application/json"
+      },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) return PREFERRED_FREE_MODELS;
+    const payload = await response.json();
+    const available = Array.isArray(payload?.data) ? payload.data : [];
+    const freeIds = available
+      .filter((item: any) => {
+        const pricing = item?.pricing || {};
+        return typeof item?.id === "string" &&
+          (item.id.endsWith(":free") ||
+            (String(pricing.prompt) === "0" && String(pricing.completion) === "0"));
+      })
+      .map((item: any) => item.id as string);
+    const ordered = [
+      ...PREFERRED_FREE_MODELS.filter(id => id === "openrouter/free" || freeIds.includes(id)),
+      ...freeIds.filter(id => !PREFERRED_FREE_MODELS.includes(id))
+    ];
+    return [...new Set(ordered)].slice(0, 8);
+  } catch (error) {
+    console.warn("OPENROUTER_FREE_MODEL_DISCOVERY_FAILED",
+      error instanceof Error ? error.message.slice(0, 160) : "Unknown error");
+    return PREFERRED_FREE_MODELS;
+  }
+}
+
 async function chat(messages: Array<{ role: "user" | "assistant"; content: string }>) {
   const apiKey = env("OPENROUTER_API_KEY");
   const system = [
@@ -100,8 +132,9 @@ async function chat(messages: Array<{ role: "user" | "assistant"; content: strin
     "Do not claim to be ChatGPT, Claude, or Gemini. Your name is NEXORA AI."
   ].join("\n");
 
+  const models = await discoverFreeModels(apiKey);
   let lastFailure = "No free model was available.";
-  for (const model of MODELS) {
+  for (const model of models) {
     try {
       const response = await fetch(OPENROUTER_ENDPOINT, {
         method: "POST",
@@ -128,6 +161,12 @@ async function chat(messages: Array<{ role: "user" | "assistant"; content: strin
         try { detail = JSON.parse(raw)?.error?.message || raw; } catch (_) {}
         const safeDetail = String(detail).replace(/sk-or-v1-[A-Za-z0-9_-]+/g, "[redacted]").slice(0, 250);
         console.warn("OPENROUTER_MODEL_SKIPPED", model, response.status, safeDetail);
+        if (response.status === 401 || response.status === 403) {
+          throw new Error("OPENROUTER_INVALID_KEY");
+        }
+        if (response.status === 402) {
+          throw new Error("OPENROUTER_ACCOUNT_LIMIT");
+        }
         lastFailure = "HTTP " + response.status;
         continue;
       }
@@ -166,6 +205,8 @@ Deno.serve(async (req: Request) => {
     return json(result);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
+    if (message === "OPENROUTER_INVALID_KEY") return json({ error: "The OpenRouter API key was rejected. Check the server-side OPENROUTER_API_KEY secret." }, 502);
+    if (message === "OPENROUTER_ACCOUNT_LIMIT") return json({ error: "OpenRouter rejected the request because the account or free-tier limit was reached. No paid model was used." }, 503);
     if (message === "UNAUTHENTICATED") return json({ error: "Your session expired. Sign in again from NEXORA CONNECT." }, 401);
     if (message === "FORBIDDEN") return json({ error: "You do not have access to this workspace." }, 403);
     if (message === "RATE_LIMIT") return json({ error: "You have reached the chat request limit. Wait a minute and try again." }, 429);
