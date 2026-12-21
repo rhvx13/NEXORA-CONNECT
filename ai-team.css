@@ -186,3 +186,31 @@ body.nx-chat-page{background:var(--nx-bg);color:var(--nx-text)}
   .nx-chat-suggestion,.nx-chat-send,.nx-chat-sidebar{transition:none}
   .nx-chat-thinking i{animation:none}
 }
+
+
+/* NEXORA AI: account identity, brand avatar, and Arabic-friendly typography */
+.nx-chat-avatar{overflow:hidden;flex-shrink:0}
+.nx-chat-avatar-logo{display:block;width:100%;height:100%;object-fit:contain;padding:5px}
+.nx-chat-message-text{
+  direction:unset;
+  unicode-bidi:plaintext;
+  text-align:start;
+  font-family:'DM Sans','Noto Naskh Arabic','Noto Sans Arabic',Tahoma,Arial,sans-serif;
+  font-size:15px;
+  line-height:2;
+  letter-spacing:0;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.nx-chat-message.user .nx-chat-message-text{unicode-bidi:plaintext;text-align:start}
+.nx-chat-message-name{font-size:11px;letter-spacing:.01em}
+.nx-chat-composer textarea{
+  direction:auto;
+  unicode-bidi:plaintext;
+  text-align:start;
+  font-family:'DM Sans','Noto Naskh Arabic','Noto Sans Arabic',Tahoma,Arial,sans-serif;
+  font-size:15px;
+  line-height:1.9;
+}
+.nx-chat-composer textarea::placeholder{text-align:start}
