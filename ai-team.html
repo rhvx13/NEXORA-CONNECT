@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="ai-team.css?v=20261221-3">
+  <link rel="stylesheet" href="ai-team.css?v=20261221-4">
 </head>
 <body class="nx-chat-page">
   <div class="nx-chat-app">
@@ -56,7 +56,20 @@
 
       <footer class="nx-chat-composer-wrap">
         <form class="nx-chat-composer" id="nxChatForm">
+          <div class="nx-chat-attachment-preview hidden" id="nxChatAttachmentPreview" aria-live="polite"></div>
           <textarea id="nxChatInput" rows="1" maxlength="6000" aria-label="Message NEXORA AI" placeholder="Message NEXORA AI…"></textarea>
+          <input id="nxChatImageInput" class="nx-chat-hidden-input" type="file" accept="image/*" multiple>
+          <input id="nxChatVideoInput" class="nx-chat-hidden-input" type="file" accept="video/*" multiple>
+          <div class="nx-chat-tools-row">
+            <div class="nx-chat-plus-wrap">
+              <button class="nx-chat-plus" id="nxChatPlus" type="button" aria-label="Add image or video" aria-expanded="false">＋</button>
+              <div class="nx-chat-plus-menu hidden" id="nxChatPlusMenu">
+                <button type="button" id="nxChatChooseImage"><span>▧</span> Add image</button>
+                <button type="button" id="nxChatChooseVideo"><span>▶</span> Add video</button>
+              </div>
+            </div>
+            <label class="nx-chat-model-picker"><span>AI model</span><select id="nxChatModel" aria-label="Choose AI model"><option value="openrouter/free">Auto · Free</option><option value="" disabled>ChatGPT · connect an OpenAI model</option><option value="" disabled>Claude · connect an Anthropic model</option><option value="" disabled>Grok · connect an xAI model</option><option value="" disabled>Gemini · connect a Google model</option></select></label>
+          </div>
           <div class="nx-chat-composer-bottom">
             <span class="nx-chat-model-label"><span></span> NEXORA AI · Free model</span>
             <div class="nx-chat-send-area"><span class="nx-chat-enter-hint">Enter to send · Shift + Enter for new line</span><button class="nx-chat-send" id="nxChatSend" type="submit" aria-label="Send message">↑</button></div>
@@ -66,6 +79,6 @@
       </footer>
     </main>
   </div>
-  <script src="ai-team.js?v=20261221-3"></script>
+  <script src="ai-team.js?v=20261221-4"></script>
 </body>
 </html>
