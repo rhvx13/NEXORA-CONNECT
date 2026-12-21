@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ORIGIN = "https://rhvx13.github.io";
 const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
-const MODEL = "openai/gpt-oss-20b:free";
+const MODEL = "openrouter/free";
 const rateLimits = new Map<string, { count: number; resetAt: number }>();
 
 const corsHeaders = {
