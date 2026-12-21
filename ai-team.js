@@ -56,9 +56,25 @@ function escapeText(value){return String(value??"");}
 function renderHistory(){
   const host=$("nxChatHistory");host.replaceChildren();
   conversations.slice().reverse().forEach(c=>{
-    const button=document.createElement("button");button.type="button";button.className="nx-chat-history-item"+(c.id===activeId?" active":"");button.textContent=c.title||"New conversation";button.title=button.textContent;
-    button.addEventListener("click",()=>{activeId=c.id;renderChat();renderHistory();closeSidebar();});host.appendChild(button);
+    const row=document.createElement("div");row.className="nx-chat-history-row"+(c.id===activeId?" active":"");
+    const open=document.createElement("button");open.type="button";open.className="nx-chat-history-item";open.textContent=c.title||"New conversation";open.title=open.textContent;
+    open.addEventListener("click",()=>{activeId=c.id;renderChat();renderHistory();closeSidebar();});
+    const remove=document.createElement("button");remove.type="button";remove.className="nx-chat-delete";remove.textContent="×";remove.title="Delete conversation";remove.setAttribute("aria-label","Delete "+(c.title||"conversation"));
+    remove.addEventListener("click",event=>{event.stopPropagation();deleteConversation(c.id);});
+    row.append(open,remove);host.appendChild(row);
   });
+  const clear=$("nxChatClearAll");if(clear)clear.disabled=conversations.length===0;
+}
+function deleteConversation(id){
+  const index=conversations.findIndex(c=>c.id===id);if(index<0)return;
+  conversations.splice(index,1);
+  if(activeId===id)activeId=null;
+  saveHistory();renderHistory();renderChat();
+}
+function deleteAllConversations(){
+  if(!conversations.length)return;
+  if(!window.confirm("Delete all saved conversations? This cannot be undone."))return;
+  conversations=[];activeId=null;saveHistory();renderHistory();renderChat();
 }
 function getAccountInitials(){
   try{
@@ -105,7 +121,7 @@ function newChat(){
 }
 function closeSidebar(){$("nxChatSidebar").classList.remove("open");}
 function showError(message){$("nxChatError").textContent=message;$("nxChatError").classList.remove("hidden");}
-function setBusy(value){busy=value;$("nxChatSend").disabled=value;$("nxChatInput").disabled=value;$("nxChatPlus").disabled=value;$("nxChatModel").disabled=value;$("nxChatSend").textContent=value?"…":"↑";}
+function setBusy(value){busy=value;$("nxChatSend").disabled=value;$("nxChatInput").disabled=value;$("nxChatPlus").disabled=value;$("nxChatSend").textContent=value?"…":"↑";}
 function renderAttachments(){const host=$("nxChatAttachmentPreview");host.replaceChildren();host.classList.toggle("hidden",selectedAttachments.length===0);selectedAttachments.forEach((file,index)=>{const chip=document.createElement("div");chip.className="nx-chat-attachment-chip";const icon=document.createElement("b");icon.textContent=file.type.startsWith("video/")?"▶":"▧";const name=document.createElement("span");name.textContent=file.name;name.title=file.name;const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Remove "+file.name);remove.addEventListener("click",()=>{selectedAttachments.splice(index,1);renderAttachments();});chip.append(icon,name,remove);host.append(chip);});}
 function addFiles(fileList,kind){const files=Array.from(fileList||[]);const valid=files.filter(file=>kind==="image"?file.type.startsWith("image/"):file.type.startsWith("video/"));if(!valid.length)return;selectedAttachments.push(...valid);renderAttachments();$("nxChatPlusMenu").classList.add("hidden");$("nxChatPlus").setAttribute("aria-expanded","false");showError("تم اختيار الملفات. رفع الصور والفيديوهات وتحليلها غير مفعّل بعد في خدمة NEXORA AI؛ حالياً يمكن إرسال الرسائل النصية فقط.");}
 function showThinking(){
@@ -151,7 +167,7 @@ $("nxChatImageInput").addEventListener("change",event=>{addFiles(event.target.fi
 $("nxChatVideoInput").addEventListener("change",event=>{addFiles(event.target.files,"video");event.target.value="";});
 document.addEventListener("click",event=>{if(!$("nxChatPlus").contains(event.target)&&!$("nxChatPlusMenu").contains(event.target)){$("nxChatPlusMenu").classList.add("hidden");$("nxChatPlus").setAttribute("aria-expanded","false");}});
 $("nxChatInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();$("nxChatForm").requestSubmit();}});
-$("nxChatNew").addEventListener("click",newChat);
+$("nxChatNew").addEventListener("click",newChat);\n$("nxChatClearAll").addEventListener("click",deleteAllConversations);
 $("nxChatMenu").addEventListener("click",()=>$("nxChatSidebar").classList.add("open"));
 $("nxChatCloseSide").addEventListener("click",closeSidebar);
 document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{ $("nxChatInput").value=button.dataset.prompt;$("nxChatInput").focus();resizeInput();}));
