@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test:e2e": "playwright test",
-    "test:security": "node tests/security/client-secrets.mjs && node tests/security/nexora-ai-dev-guardrails.mjs",
+    "test:security": "node tests/security/client-secrets.mjs && node tests/security/nexora-ai-dev-guardrails.mjs && node tests/security/innerhtml-xss.mjs",
     "version": "node scripts/update-version.mjs",
     "test:ai-team": "node tests/security/nexora-ai-dev-guardrails.mjs"
   },
