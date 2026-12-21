@@ -7,7 +7,7 @@ const NX_AI_HISTORY_KEY="nexora_ai_chat_history_v1";
 const $=id=>document.getElementById(id);
 let conversations=[];
 let activeId=null;
-let busy=false;
+let busy=false;\nlet selectedAttachments=[];
 
 function readContext(){
   let session;
@@ -104,7 +104,7 @@ function newChat(){
 }
 function closeSidebar(){$("nxChatSidebar").classList.remove("open");}
 function showError(message){$("nxChatError").textContent=message;$("nxChatError").classList.remove("hidden");}
-function setBusy(value){busy=value;$("nxChatSend").disabled=value;$("nxChatInput").disabled=value;$("nxChatSend").textContent=value?"…":"↑";}
+function setBusy(value){busy=value;$("nxChatSend").disabled=value;$("nxChatInput").disabled=value;$("nxChatPlus").disabled=value;$("nxChatModel").disabled=value;$("nxChatSend").textContent=value?"…":"↑";}\nfunction renderAttachments(){const host=$("nxChatAttachmentPreview");host.replaceChildren();host.classList.toggle("hidden",selectedAttachments.length===0);selectedAttachments.forEach((file,index)=>{const chip=document.createElement("div");chip.className="nx-chat-attachment-chip";const icon=document.createElement("b");icon.textContent=file.type.startsWith("video/")?"▶":"▧";const name=document.createElement("span");name.textContent=file.name;name.title=file.name;const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Remove "+file.name);remove.addEventListener("click",()=>{selectedAttachments.splice(index,1);renderAttachments();});chip.append(icon,name,remove);host.append(chip);});}\nfunction addFiles(fileList,kind){const files=Array.from(fileList||[]);const valid=files.filter(file=>kind==="image"?file.type.startsWith("image/"):file.type.startsWith("video/"));if(!valid.length)return;selectedAttachments.push(...valid);renderAttachments();$("nxChatPlusMenu").classList.add("hidden");$("nxChatPlus").setAttribute("aria-expanded","false");showError("تم اختيار الملفات. رفع الصور والفيديوهات وتحليلها غير مفعّل بعد في خدمة NEXORA AI؛ حالياً يمكن إرسال الرسائل النصية فقط.");}
 function showThinking(){
   const row=document.createElement("div");row.className="nx-chat-thinking";row.id="nxChatThinking";
   row.append("NEXORA AI is thinking ");for(let i=0;i<3;i++){const dot=document.createElement("i");row.append(dot);}
@@ -139,7 +139,7 @@ async function sendMessage(value){
 }
 function resizeInput(){const input=$("nxChatInput");input.style.height="auto";input.style.height=Math.min(input.scrollHeight,190)+"px";}
 $("nxChatForm").addEventListener("submit",event=>{event.preventDefault();sendMessage($("nxChatInput").value);});
-$("nxChatInput").addEventListener("input",resizeInput);
+$("nxChatInput").addEventListener("input",resizeInput);\n$("nxChatPlus").addEventListener("click",()=>{const menu=$("nxChatPlusMenu");const opening=menu.classList.contains("hidden");menu.classList.toggle("hidden",!opening);$("nxChatPlus").setAttribute("aria-expanded",String(opening));});\n$("nxChatChooseImage").addEventListener("click",()=>$("nxChatImageInput").click());\n$("nxChatChooseVideo").addEventListener("click",()=>$("nxChatVideoInput").click());\n$("nxChatImageInput").addEventListener("change",event=>{addFiles(event.target.files,"image");event.target.value="";});\n$("nxChatVideoInput").addEventListener("change",event=>{addFiles(event.target.files,"video");event.target.value="";});\ndocument.addEventListener("click",event=>{if(!$("nxChatPlus").contains(event.target)&&!$("nxChatPlusMenu").contains(event.target)){$("nxChatPlusMenu").classList.add("hidden");$("nxChatPlus").setAttribute("aria-expanded","false");}});
 $("nxChatInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();$("nxChatForm").requestSubmit();}});
 $("nxChatNew").addEventListener("click",newChat);
 $("nxChatMenu").addEventListener("click",()=>$("nxChatSidebar").classList.add("open"));
