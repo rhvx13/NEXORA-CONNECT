@@ -2,9 +2,13 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ORIGIN = "https://rhvx13.github.io";
 const OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
-const MODEL = "openrouter/free";
+const MODELS = [
+  "openrouter/free",
+  "qwen/qwen3-32b:free",
+  "meta-llama/llama-3.3-70b-instruct:free",
+  "google/gemma-3-27b-it:free"
+];
 const rateLimits = new Map<string, { count: number; resetAt: number }>();
-
 const corsHeaders = {
   "Access-Control-Allow-Origin": ORIGIN,
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -94,41 +98,58 @@ async function chat(messages: Array<{ role: "user" | "assistant"; content: strin
     "Be honest about uncertainty and never claim to have performed actions you did not perform.",
     "Use readable plain text. For code requests, provide correct code with concise explanations.",
     "Do not claim to be ChatGPT, Claude, or Gemini. Your name is NEXORA AI."
-  ].join("\n");
+  ].join("\\n");
 
-  const response = await fetch(OPENROUTER_ENDPOINT, {
-    method: "POST",
-    headers: {
-      "Authorization": "Bearer " + apiKey,
-      "Content-Type": "application/json",
-      "Accept": "application/json",
-      "HTTP-Referer": ORIGIN,
-      "X-Title": "NEXORA AI"
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: [{ role: "system", content: system }, ...messages],
-      temperature: 0.7,
-      max_tokens: 3000,
-      stream: false
-    }),
-    signal: AbortSignal.timeout(65000)
-  });
+  let lastFailure = "No free model was available.";
+  for (const model of MODELS) {
+    try {
+      const response = await fetch(OPENROUTER_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + apiKey,
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "HTTP-Referer": ORIGIN,
+          "X-Title": "NEXORA AI"
+        },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "system", content: system }, ...messages],
+          temperature: 0.7,
+          max_tokens: 2000,
+          stream: false
+        }),
+        signal: AbortSignal.timeout(12000)
+      });
 
-  if (!response.ok) {
-    const raw = await response.text().catch(() => "");
-    let detail = raw;
-    try { detail = JSON.parse(raw)?.error?.message || raw; } catch (_) {}
-    const safeDetail = String(detail).replace(/sk-or-v1-[A-Za-z0-9_-]+/g, "[redacted]").slice(0, 350);
-    console.error("OPENROUTER_REQUEST_FAILED", response.status, safeDetail);
-    throw new Error("OPENROUTER_HTTP_" + response.status);
+      if (!response.ok) {
+        const raw = await response.text().catch(() => "");
+        let detail = raw;
+        try { detail = JSON.parse(raw)?.error?.message || raw; } catch (_) {}
+        const safeDetail = String(detail).replace(/sk-or-v1-[A-Za-z0-9_-]+/g, "[redacted]").slice(0, 250);
+        console.warn("OPENROUTER_MODEL_SKIPPED", model, response.status, safeDetail);
+        lastFailure = "HTTP " + response.status;
+        continue;
+      }
+
+      const result = await response.json();
+      const reply = result?.choices?.[0]?.message?.content;
+      if (typeof reply !== "string" || !reply.trim()) {
+        console.warn("OPENROUTER_MODEL_EMPTY", model);
+        lastFailure = "Empty response";
+        continue;
+      }
+      const actualModel = result?.model || model;
+      console.info("OPENROUTER_MODEL_SELECTED", actualModel);
+      return { reply: reply.trim(), model: actualModel };
+    } catch (error) {
+      lastFailure = error instanceof Error ? error.message : "Unknown provider error";
+      console.warn("OPENROUTER_MODEL_TIMEOUT_OR_ERROR", model, lastFailure.slice(0, 180));
+    }
   }
-  const result = await response.json();
-  const reply = result?.choices?.[0]?.message?.content;
-  if (typeof reply !== "string" || !reply.trim()) throw new Error("EMPTY_AI_RESPONSE");
-  return reply.trim();
+  console.error("OPENROUTER_ALL_MODELS_FAILED", lastFailure);
+  throw new Error("ALL_FREE_MODELS_FAILED");
 }
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
@@ -141,8 +162,8 @@ Deno.serve(async (req: Request) => {
     const user = await requireWorkspaceMember(req, workspaceId);
     checkRateLimit(user.id);
     const messages = validateMessages(body?.messages);
-    const reply = await chat(messages);
-    return json({ reply, model: MODEL });
+    const result = await chat(messages);
+    return json(result);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     if (message === "UNAUTHENTICATED") return json({ error: "Your session expired. Sign in again from NEXORA CONNECT." }, 401);
@@ -150,7 +171,7 @@ Deno.serve(async (req: Request) => {
     if (message === "RATE_LIMIT") return json({ error: "You have reached the chat request limit. Wait a minute and try again." }, 429);
     if (message === "INVALID_MESSAGES") return json({ error: "The conversation is too long or contains an invalid message. Start a new chat and try again." }, 400);
     if (message.includes("Missing server configuration")) return json({ error: "The AI service is not configured on the server yet." }, 503);
-    if (message.startsWith("OPENROUTER_HTTP_")) return json({ error: "The free AI provider is temporarily unavailable or has reached its limit. Please try again shortly." }, 502);
+    if (message === "ALL_FREE_MODELS_FAILED") return json({ error: "All currently available free AI models are busy or have reached their limits. Please try again shortly." }, 503);
     if (message === "WORKSPACE_LOOKUP_FAILED") return json({ error: "Could not verify workspace access. Please try again." }, 500);
     console.error("nexora-ai-chat:", message);
     return json({ error: "NEXORA AI could not answer this message. Please try again." }, 500);
