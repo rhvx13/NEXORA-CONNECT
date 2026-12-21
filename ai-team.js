@@ -167,7 +167,8 @@ $("nxChatImageInput").addEventListener("change",event=>{addFiles(event.target.fi
 $("nxChatVideoInput").addEventListener("change",event=>{addFiles(event.target.files,"video");event.target.value="";});
 document.addEventListener("click",event=>{if(!$("nxChatPlus").contains(event.target)&&!$("nxChatPlusMenu").contains(event.target)){$("nxChatPlusMenu").classList.add("hidden");$("nxChatPlus").setAttribute("aria-expanded","false");}});
 $("nxChatInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();$("nxChatForm").requestSubmit();}});
-$("nxChatNew").addEventListener("click",newChat);\n$("nxChatClearAll").addEventListener("click",deleteAllConversations);
+$("nxChatNew").addEventListener("click",newChat);
+$("nxChatClearAll").addEventListener("click",deleteAllConversations);
 $("nxChatMenu").addEventListener("click",()=>$("nxChatSidebar").classList.add("open"));
 $("nxChatCloseSide").addEventListener("click",closeSidebar);
 document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{ $("nxChatInput").value=button.dataset.prompt;$("nxChatInput").focus();resizeInput();}));
