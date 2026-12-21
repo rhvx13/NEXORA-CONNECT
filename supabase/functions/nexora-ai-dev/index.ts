@@ -100,7 +100,7 @@ async function discoverFreeModels(apiKey: string): Promise<string[]> {
     if (!response.ok) return PREFERRED_FREE_MODELS;
     const payload = await response.json();
     const available = Array.isArray(payload?.data) ? payload.data : [];
-    const freeIds = available
+    const freeIds: string[] = available
       .filter((item: any) => {
         const pricing = item?.pricing || {};
         return typeof item?.id === "string" &&
