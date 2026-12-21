@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="ai-team.css?v=20261221-5">
+  <link rel="stylesheet" href="ai-team.css?v=20261221-7">
 </head>
 <body class="nx-chat-page">
   <div class="nx-chat-app">
@@ -21,7 +21,7 @@
         <button class="nx-chat-icon-btn nx-chat-close-side" id="nxChatCloseSide" type="button" aria-label="Close sidebar">×</button>
       </div>
       <button class="nx-chat-new" id="nxChatNew" type="button"><span>＋</span> New chat</button>
-      <div class="nx-chat-history-label">RECENT</div>
+      <div class="nx-chat-history-heading"><span class="nx-chat-history-label">RECENT</span><button class="nx-chat-clear-all" id="nxChatClearAll" type="button" title="Delete all conversations" aria-label="Delete all conversations">Clear all</button></div>
       <nav class="nx-chat-history" id="nxChatHistory" aria-label="Recent conversations"></nav>
       <div class="nx-chat-side-bottom">
         <div class="nx-chat-account-mark">N</div>
@@ -62,10 +62,10 @@
                 <button type="button" id="nxChatChooseVideo"><span>▶</span> Add video</button>
               </div>
             </div>
-            <label class="nx-chat-model-picker"><span>AI model</span><select id="nxChatModel" aria-label="Choose AI model"><option value="openrouter/free">Auto · Free</option><option value="" disabled>ChatGPT · connect an OpenAI model</option><option value="" disabled>Claude · connect an Anthropic model</option><option value="" disabled>Grok · connect an xAI model</option><option value="" disabled>Gemini · connect a Google model</option></select></label>
+
           </div>
           <div class="nx-chat-composer-bottom">
-            <span class="nx-chat-model-label"><span></span> NEXORA AI · Free model</span>
+
             <div class="nx-chat-send-area"><span class="nx-chat-enter-hint">Enter to send · Shift + Enter for new line</span><button class="nx-chat-send" id="nxChatSend" type="submit" aria-label="Send message">↑</button></div>
           </div>
         </form>
@@ -73,6 +73,6 @@
       </footer>
     </main>
   </div>
-  <script src="ai-team.js?v=20261221-6"></script>
+  <script src="ai-team.js?v=20261221-7"></script>
 </body>
 </html>
