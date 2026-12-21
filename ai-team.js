@@ -74,12 +74,15 @@ function addMessage(role,content){
   const row=document.createElement("article");row.className="nx-chat-message "+role;
   const avatar=document.createElement("div");avatar.className="nx-chat-avatar";
   if(role==="assistant"){
-    const logo=document.createElement("img");logo.src="favicon.svg";logo.alt="NEXORA";logo.className="nx-chat-avatar-logo";avatar.append(logo);
+    const logo=document.createElement("img");logo.src="favicon.svg";logo.alt="";logo.className="nx-chat-avatar-logo";avatar.append(logo);
   }else avatar.textContent=getAccountInitials();
   const body=document.createElement("div");body.className="nx-chat-message-body";
-  const name=document.createElement("div");name.className="nx-chat-message-name";name.textContent=role==="assistant"?"NEXORA AI":getAccountInitials();
   const text=document.createElement("div");text.className="nx-chat-message-text";text.dir="auto";text.lang="auto";text.textContent=escapeText(content);
-  body.append(name,text);
+  if(role==="assistant"){
+    const name=document.createElement("div");name.className="nx-chat-message-name";name.textContent="NEXORA AI";
+    body.append(name);
+  }
+  body.append(text);
   if(role==="assistant"){
     const actions=document.createElement("div");actions.className="nx-chat-message-actions";
     const copy=document.createElement("button");copy.type="button";copy.className="nx-chat-copy";copy.textContent="Copy";
