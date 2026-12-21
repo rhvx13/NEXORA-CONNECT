@@ -16,8 +16,35 @@ function readContext(){
   const workspaceId=localStorage.getItem(NX_AI_WORKSPACE_KEY);
   if(!session?.access_token)throw new Error("Sign in to NEXORA CONNECT before chatting.");
   if(!workspaceId)throw new Error("Choose a workspace in NEXORA CONNECT before chatting.");
-  if(session.expires_at&&Number(session.expires_at)<=Math.floor(Date.now()/1000))throw new Error("Your session expired. Sign in again from NEXORA CONNECT.");
   return{session,workspaceId};
+}
+function saveSession(session){
+  if(session&&!session.expires_at&&session.expires_in)session.expires_at=Math.floor(Date.now()/1000)+Number(session.expires_in);
+  localStorage.setItem(NX_AI_SESSION_KEY,JSON.stringify(session));
+  return session;
+}
+let refreshPromise=null;
+async function refreshSession(session){
+  if(!session?.refresh_token)throw new Error("Your sign-in session needs refreshing. Return to NEXORA CONNECT and sign in again.");
+  if(refreshPromise)return refreshPromise;
+  refreshPromise=(async()=>{
+    const response=await fetch(NX_AI_URL+"/auth/v1/token?grant_type=refresh_token",{
+      method:"POST",headers:{"Content-Type":"application/json","apikey":NX_AI_KEY},
+      body:JSON.stringify({refresh_token:session.refresh_token})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.access_token||!data.refresh_token){
+      try{localStorage.removeItem(NX_AI_SESSION_KEY);}catch{}
+      throw new Error(data.msg||data.message||data.error_description||"Your session could not be refreshed. Sign in again from NEXORA CONNECT.");
+    }
+    return saveSession(data);
+  })().finally(()=>{refreshPromise=null;});
+  return refreshPromise;
+}
+async function getFreshSession(session){
+  const expiry=Number(session.expires_at||0);
+  if(!expiry||expiry*1000>Date.now()+60000)return session;
+  return refreshSession(session);
 }
 function loadHistory(){
   try{const saved=JSON.parse(localStorage.getItem(NX_AI_HISTORY_KEY)||"[]");conversations=Array.isArray(saved)?saved.filter(c=>c&&Array.isArray(c.messages)):[];}catch{conversations=[];}
@@ -68,7 +95,7 @@ function showThinking(){
 }
 async function sendMessage(value){
   const content=value.trim();if(!content||busy)return;
-  let context;try{context=readContext();}catch(error){showError(error.message);return;}
+  let context;try{context=readContext();context.session=await getFreshSession(context.session);}catch(error){showError(error.message);return;}
   if(!activeConversation()){
     const c={id:crypto.randomUUID(),title:content.slice(0,48),messages:[],updatedAt:Date.now()};conversations.push(c);activeId=c.id;
   }
@@ -79,9 +106,14 @@ async function sendMessage(value){
   $("nxChatInput").value="";resizeInput();
   setBusy(true);showThinking();$("nxChatError").classList.add("hidden");
   try{
-    const response=await fetch(NX_AI_FUNCTION,{method:"POST",headers:{"Content-Type":"application/json","apikey":NX_AI_KEY,"Authorization":"Bearer "+context.session.access_token},body:JSON.stringify({action:"chat",workspace_id:context.workspaceId,messages:conversation.messages.slice(-20)})});
+    const requestChat=async token=>fetch(NX_AI_FUNCTION,{method:"POST",headers:{"Content-Type":"application/json","apikey":NX_AI_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"chat",workspace_id:context.workspaceId,messages:conversation.messages.slice(-20)})});
+    let response=await requestChat(context.session.access_token);
+    if(response.status===401){
+      context.session=await refreshSession(context.session);
+      response=await requestChat(context.session.access_token);
+    }
     const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data.error||"NEXORA AI could not answer. Please try again.");
+    if(!response.ok)throw new Error(data.error||data.message||"NEXORA AI could not answer. Please try again.");
     const answer=String(data.reply||"").trim();if(!answer)throw new Error("NEXORA AI returned an empty answer. Try again.");
     conversation.messages.push({role:"assistant",content:answer});conversation.updatedAt=Date.now();saveHistory();renderChat();renderHistory();
   }catch(error){
