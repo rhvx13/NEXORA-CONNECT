@@ -1482,3 +1482,58 @@ button.auth-button:not(:has(svg))::before,
   .sidebar .main-nav { flex: 0 0 auto; min-height: auto; overflow: visible; }
   .sidebar-bottom { flex: 0 0 auto; margin-top: 12px; }
 }
+
+/* ---------- Stable top bar across browser zoom and desktop-mode mobile ---------- */
+/* Prevent long account/workspace labels from pushing controls into each other. */
+.topbar {
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+.breadcrumb {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-actions {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 68%;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+.auth-user {
+  display: block;
+  min-width: 0;
+  max-width: clamp(100px, 17vw, 210px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar-actions > * {
+  flex: 0 0 auto;
+}
+@media (max-width: 1100px) {
+  .topbar { gap: 8px; }
+  .topbar-actions { max-width: 64%; gap: 6px; }
+  .auth-user { max-width: 120px; }
+  .environment { display: none; }
+  select.auth-button { max-width: 116px; }
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  .topbar-actions { max-width: 58%; gap: 5px; }
+  .auth-user { max-width: 92px; font-size: 10px; }
+  .auth-button { padding-left: 8px; padding-right: 8px; }
+  .top-avatar { display: none; }
+}
+@media (max-width: 700px) {
+  .topbar { flex-wrap: nowrap; align-items: center; }
+  .breadcrumb { flex: 1 1 0; }
+  .topbar-actions { flex: 0 0 auto; max-width: none; }
+  .auth-user, .environment, .top-avatar { display: none !important; }
+}
+@media (max-width: 420px) {
+  .topbar-actions { gap: 3px; }
+  .topbar-actions .auth-button { max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
+}
+
