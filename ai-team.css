@@ -225,3 +225,11 @@ body.nx-chat-page{background:var(--nx-bg);color:var(--nx-text)}
 .nx-chat-top-title{display:flex;align-items:center;gap:3px}
 .nx-chat-top-title .nx-chat-online-dot{margin-left:9px}
 .nx-chat-avatar-logo{border-radius:50%;object-fit:cover}
+
+
+/* Remove the oversized welcome logo and duplicate user label */
+.nx-chat-welcome-mark{display:none!important}
+.nx-chat-message.user .nx-chat-message-name{display:none!important}
+.nx-chat-avatar{width:31px!important;height:31px!important;min-width:31px!important;min-height:31px!important;max-width:31px!important;max-height:31px!important;border-radius:50%!important;overflow:hidden!important}
+.nx-chat-avatar-logo{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;padding:3px!important}
+.nx-chat-top-logo,.nx-chat-logo{flex-shrink:0}
