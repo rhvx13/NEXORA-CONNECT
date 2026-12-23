@@ -81,7 +81,7 @@ check(/const NX_KEY = ["\']sb_publishable_[A-Za-z0-9_-]+["\']/.test(supabase), "
 
 check(/function nxEscape\(s\)/.test(supabase) && /&#39;/.test(supabase) && /&quot;/.test(supabase), "Database-backed HTML output must use a five-character HTML escaping helper.");
 check(/nxEscape\(value==null\?"—":typeof value==="object"\?JSON\.stringify\(value\):value\)/.test(supabase), "Workspace table cells must HTML-escape values returned by the database.");
-check(/nxEscape\(row\.integration_id\)/.test(supabase) && /nxEscape\(row\.id\)/.test(supabase), "Dynamic action identifiers must be escaped before insertion into HTML attributes.");
+check(/nxEscape\(x\.id\)/.test(supabase) && /nxEscape\(row\.id\)/.test(supabase) && !/nx-rerun-test|run-integration-check/.test(supabase), "Remaining action identifiers must be escaped and unavailable endpoint-check handlers must not be called.");
 check(/document\.addEventListener\("submit",async e=>\{[\s\S]*?e\.target\.id!=="integrationForm"[\s\S]*?e\.stopImmediatePropagation\(\)[\s\S]*?\},true\);/.test(supabase), "Integration form persistence must intercept submit in capture phase before the demo-only handler.");
 check(/if\(!nxSession\)\{nxShow\("Sign in first to save an integration\."\);nxOpen\(\);return;\}/.test(supabase), "Integration submission must require an authenticated session before writing.");
 check(/event\.key==="Escape"/.test(supabase) && /event\.key!=="Tab"/.test(supabase), "Authentication dialog must support Escape and keyboard focus containment.");
