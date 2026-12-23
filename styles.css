@@ -1640,3 +1640,5 @@ button.auth-button:not(:has(svg))::before,
 .demo-banner.monitoring-paused b{color:#765018}
 .demo-banner.monitoring-paused span:not(.demo-dot){color:#78684f}
 .nx-monitor-paused{border-color:#ead9af!important;background:#fff7e8!important;color:#74521a!important}
+
+.modal-description.monitor-status-note{padding:10px 12px;border:1px solid #ead9af;border-radius:10px;background:#fff7e8;color:#74521a}
