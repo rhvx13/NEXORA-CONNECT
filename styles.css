@@ -1642,3 +1642,8 @@ button.auth-button:not(:has(svg))::before,
 .nx-monitor-paused{border-color:#ead9af!important;background:#fff7e8!important;color:#74521a!important}
 
 .modal-description.monitor-status-note{padding:10px 12px;border:1px solid #ead9af;border-radius:10px;background:#fff7e8;color:#74521a}
+
+
+/* Keep the NEXORA CONNECT brand mark circular at every breakpoint. */
+.brand-mark{border-radius:50%!important;overflow:hidden!important;}
+.brand-mark img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;}
