@@ -86,16 +86,16 @@ async function nxLoad(){
   const label=st==="healthy"?"Operational":st==="degraded"?"Degraded":st==="down"?"Down":"Not checked";
   const cls=st==="healthy"?"ok":st==="degraded"?"warn":st==="down"?"bad":"off";
   const last=c?new Date(c.checked_at).toLocaleString()+" · "+(c.latency_ms??"—")+" ms":"Not checked";
-  const action=x.base_url?"<button class='secondary-button nx-check-integration' type='button' data-check-id='"+nxEscape(x.id)+"'>Run check</button>":"<span class='status off'>Add endpoint</span>";
-  const monitoring=x.monitor_enabled?"<span class='status ok'>Active · "+Number(x.monitor_interval_minutes||15)+"m</span>":"<span class='status off'>Paused</span>";
+  const action=x.base_url?"<span class='status off' title='Endpoint checks are paused until secure outbound transport is available.'>Unavailable · secure egress</span>":"<span class='status off'>Add endpoint</span>";
+  const monitoring=x.monitor_enabled?"<span class='status warn'>Saved · paused globally</span>":"<span class='status off'>Not configured</span>";
   return "<tr><td><div class='service-cell'><span class='service-logo blue'>"+nxEscape(String(x.name||"?").slice(0,1))+"</span><span>"+nxEscape(x.name)+"</span></div></td><td><span class='status "+cls+"'>"+label+"</span></td><td>"+nxEscape(last)+"</td><td>"+(eventCounts[x.id]||0)+"</td><td>"+monitoring+"</td><td>"+action+" <button class='secondary-button nx-edit-integration' type='button' data-edit-id='"+nxEscape(x.id)+"'>Edit</button> <button class='nx-delete-integration secondary-button' type='button' data-id='"+nxEscape(x.id)+"'>Delete</button></td></tr>";
  }).join("")||"<tr><td colspan='6' class='table-empty-cell is-muted'>No integrations saved yet. Add your first connector.</td></tr>";
  const setupPanel=document.querySelector(".checklist-panel");
  if(setupPanel){
   const hasIntegrations=data.length>0;
-  const hasMonitoring=data.some(item=>item.monitor_enabled);
-  const hasAlerts=hasMonitoring&&data.some(item=>item.monitor_enabled&&Number(item.alert_after_failures||0)>0);
-  const steps=[["Workspace account","Your account is signed in",true],["Add your connectors",hasIntegrations?"At least one integration saved":"Save your first integration",hasIntegrations],["Configure monitoring",hasMonitoring?"Scheduled monitoring enabled":"Enable monitoring for an integration",hasMonitoring],["Set alert rules",hasAlerts?"Failure threshold configured":"Choose an alert threshold",hasAlerts]];
+  const hasMonitoring=false;
+  const hasAlerts=false;
+  const steps=[["Workspace account","Your account is signed in",true],["Add your connectors",hasIntegrations?"At least one integration saved":"Save your first integration",hasIntegrations],["Configure monitoring","Paused until a DNS-pinned outbound proxy is available",false],["Set alert rules","Scheduled alerts unavailable while checks are paused",false]];
   const completed=steps.filter(step=>step[2]).length;
   const progress=setupPanel.querySelector(".progress-label");
   const track=setupPanel.querySelector(".progress-track span");
@@ -122,7 +122,7 @@ async function nxLoad(){
  const healthyFoot=document.querySelector("#metricHealthy")?.parentElement?.querySelector(".metric-foot span:last-child");
  if(healthyFoot)healthyFoot.textContent=checks.length?"Latest status from real checks":"No checks run";
  const alertFoot=document.querySelector("#metricAlerts")?.parentElement?.querySelector(".metric-foot span:last-child");
- if(alertFoot)alertFoot.textContent="In-app alerts · "+data.filter(x=>x.monitor_enabled).length+" monitor(s) enabled";
+ if(alertFoot)alertFoot.textContent="Scheduled checks paused · secure egress required";
  const todayStart=new Date();todayStart.setHours(0,0,0,0);
  const todayResponse=await fetch(NX_URL+"/rest/v1/integration_events?select=id&created_at=gte."+encodeURIComponent(todayStart.toISOString()),{headers:{...h,Prefer:"count=exact",Range:"0-0"}});
  const contentRange=todayResponse.headers.get("content-range")||"";
@@ -133,8 +133,7 @@ async function nxLoad(){
  if(eventMetric){const value=eventMetric.querySelector(".metric-value");if(value)value.textContent=todayCountAvailable?String(todayCount).padStart(2,"0"):"—";const foot=eventMetric.querySelector(".metric-foot span:last-child");if(foot)foot.textContent=todayCountAvailable?"Recorded events today":"Exact event count unavailable";}
  const panel=document.querySelector(".health-panel");
  if(panel){
-  const active=data.filter(x=>x.monitor_enabled).length;
-  const p=panel.querySelector(".panel-heading p");if(p)p.textContent=active?active+" scheduled monitor(s) enabled":"No scheduled monitors enabled";
+  const p=panel.querySelector(".panel-heading p");if(p)p.textContent="Scheduled checks paused pending secure outbound transport";
   const total=checks.length,healthy=checks.filter(c=>c.status==="healthy").length;
   const percent=total?Math.round(healthy/total*100):null;
   const score=panel.querySelector(".health-score");
@@ -297,7 +296,7 @@ async function nxRenderDataPage(page){
     if(page==="security"){await nxRenderSecurityReview(host);return;}
     if(!config)return;
     let permissionForm="";
-    const contractNote=page==="tests"?"<div class='nx-security-intro'><b>Response metadata contract checks</b><p>Checks use HEAD only and compare HTTP status, optional Content-Type, and response time. They do not read response bodies or validate JSON schemas.</p></div>":"";
+    const contractNote=page==="tests"?"<div class='nx-security-intro nx-monitor-paused'><b>New endpoint checks are temporarily paused</b><p>The check service is not deployed. Scheduled checks and manual re-runs remain unavailable until a DNS-pinned outbound proxy is deployed and verified. Existing test history remains available.</p></div>":"";
     let permissionIntegrations=[];
     if(page==="permissions"){
       const integrationsResponse=await fetch(NX_URL+"/rest/v1/integrations?select=id,name&workspace_id=eq."+encodeURIComponent(nxWorkspaceId)+"&order=name.asc",{headers:nxHeaders(nxSession.access_token)});
@@ -316,8 +315,8 @@ async function nxRenderDataPage(page){
     if(page==="integrations"&&data.length){const checksResponse=await fetch(NX_URL+"/rest/v1/integration_checks?select=integration_id,status,checked_at&order=checked_at.desc&limit=100",{headers:nxHeaders(nxSession.access_token)});if(!checksResponse.ok){const error=await checksResponse.json().catch(()=>({}));throw new Error(nxApiError(checksResponse,error,"Could not load latest integration check statuses."));}const checkRows=await checksResponse.json().catch(()=>[]);const latestChecksById={};for(const check of checkRows){if(!latestChecksById[check.integration_id])latestChecksById[check.integration_id]=check;}data.forEach(row=>{row.status=latestChecksById[row.id]?.status||"not_checked";});}
     if(!data.length){const emptyTitle=page==="alerts"?"No alerts":page==="tests"?"No API tests yet":"No records yet";const emptyText=page==="alerts"?"No monitoring alerts have been opened. Enable monitoring on an integration to start receiving in-app alerts.":page==="tests"?"Run a check from the Integrations page to create your first API test result.":config.title+" will appear here when they are added to your workspace.";host.innerHTML=contractNote+permissionForm+"<div class='empty-state'><div class='empty-icon'>⌘</div><h2>"+emptyTitle+"</h2><p>"+emptyText+"</p>"+(page==="tests"?"<button class='secondary-button' type='button' data-go='integrations'>Open integrations</button>":"")+"</div>";if(page==="permissions")nxBindPermissionForm();return;}
     const headers=config.columns.map(c=>"<th>"+c[1]+"</th>").join("");
-    const body=data.map(row=>"<tr>"+config.columns.map(c=>{const key=c[0];let value=row[key];if(key==="status"&&page==="integrations")value=value==="healthy"?"Operational":value==="degraded"?"Degraded":value==="down"?"Down":"Not checked";else if(key==="monitor_enabled")value=value?"Active":"Paused";else if(key==="monitor_interval_minutes")value=String(value)+" min";else if(key==="first_triggered_at"||key==="resolved_at"||key==="created_at"||key==="checked_at"||key==="expires_at")value=value?new Date(value).toLocaleString():"—";else if(key==="latency_ms")value=value==null?"—":String(value)+" ms";return "<td>"+nxEscape(value==null?"—":typeof value==="object"?JSON.stringify(value):value)+"</td>";}).join("")+(page==="tests"?"<td><button class='secondary-button nx-rerun-test' type='button' data-id='"+nxEscape(row.integration_id)+"'>Run again</button></td>": "")+(page==="permissions"?"<td class='nx-permission-actions'><button class='secondary-button nx-edit-permission' type='button' data-id='"+nxEscape(row.id)+"'>Edit</button> <button class='secondary-button nx-delete-permission' type='button' data-id='"+nxEscape(row.id)+"'>Delete</button></td>":"")+"</tr>").join("");
-    host.innerHTML=contractNote+permissionForm+"<div class='generic-table-heading'><h2>"+config.title+"</h2><span>"+data.length+" record(s)</span></div><div class='table-wrap'><table><thead><tr>"+headers+((page==="permissions"||page==="tests")?"<th>Actions</th>":"")+"</tr></thead><tbody>"+body+"</tbody></table></div>";if(page==="permissions"){nxBindPermissionForm();nxBindPermissionActions();}if(page==="tests")nxBindTestActions();
+    const body=data.map(row=>"<tr>"+config.columns.map(c=>{const key=c[0];let value=row[key];if(key==="status"&&page==="integrations")value=value==="healthy"?"Operational":value==="degraded"?"Degraded":value==="down"?"Down":"Not checked";else if(key==="monitor_enabled")value=value?"Configured · paused":"Not configured";else if(key==="monitor_interval_minutes")value=String(value)+" min";else if(key==="first_triggered_at"||key==="resolved_at"||key==="created_at"||key==="checked_at"||key==="expires_at")value=value?new Date(value).toLocaleString():"—";else if(key==="latency_ms")value=value==null?"—":String(value)+" ms";return "<td>"+nxEscape(value==null?"—":typeof value==="object"?JSON.stringify(value):value)+"</td>";}).join("")+(page==="tests"?"<td><span class='status off'>Re-run paused</span></td>": "")+(page==="permissions"?"<td class='nx-permission-actions'><button class='secondary-button nx-edit-permission' type='button' data-id='"+nxEscape(row.id)+"'>Edit</button> <button class='secondary-button nx-delete-permission' type='button' data-id='"+nxEscape(row.id)+"'>Delete</button></td>":"")+"</tr>").join("");
+    host.innerHTML=contractNote+permissionForm+"<div class='generic-table-heading'><h2>"+config.title+"</h2><span>"+data.length+" record(s)</span></div><div class='table-wrap'><table><thead><tr>"+headers+((page==="permissions"||page==="tests")?"<th>Actions</th>":"")+"</tr></thead><tbody>"+body+"</tbody></table></div>";if(page==="permissions"){nxBindPermissionForm();nxBindPermissionActions();}
   }catch(error){nxDevError("Could not load workspace records.",error);host.innerHTML="<div class='empty-state'><h2>Could not load records</h2><p>"+nxEscape(nxFriendlyError(error,"Please try again."))+"</p><button class='secondary-button' type='button' data-nx-retry-page='"+nxEscape(page)+"'>Retry</button></div>";}
 }
 
@@ -366,7 +365,7 @@ async function nxRenderSecurityReview(host){
         add("warning","Endpoint URL is invalid","Edit the integration and enter a valid public HTTPS health endpoint.");
       }
     }
-    if(!item.monitor_enabled)add("info","Scheduled monitoring is paused","No automatic checks will run for this integration until monitoring is enabled.");
+    add("warning","Scheduled monitoring is paused","Automatic checks are globally paused until a DNS-pinned outbound proxy is deployed and verified. Saved preferences do not mean checks are running.");
     if(item.expected_status_code==null)add("info","Expected HTTP status is not configured","Consider selecting the exact successful status your health endpoint should return.");
     if(item.expected_content_type==null)add("info","Response Content-Type is not configured","Consider selecting the expected media type returned by the endpoint HEAD response.");
     if(item.max_latency_ms==null)add("info","Response-time threshold is not configured","Consider setting a maximum response time for this endpoint.");
@@ -390,7 +389,7 @@ async function nxRenderSecurityReview(host){
     const content=findings.length
       ? "<ul class='nx-security-findings'>"+findings.map(f=>"<li><span class='nx-security-level "+f.level+"'>"+(f.level==="critical"?"High priority":f.level==="warning"?"Review":"Info")+"</span><div><b>"+nxEscape(f.title)+"</b><p>"+nxEscape(f.detail)+"</p></div></li>").join("")+"</ul>"
       : "<p class='nx-security-clear'>No configuration flags were found in the fields reviewed. This is not a security certification.</p>";
-    return "<article class='nx-security-card'><div class='nx-security-card-head'><div><h3>"+nxEscape(item.name||"Unnamed integration")+"</h3><p>"+(item.monitor_enabled?"Scheduled monitoring enabled":"Scheduled monitoring paused")+"</p></div><span class='nx-security-count'>"+findings.length+" item(s)</span></div>"+content+"</article>";
+    return "<article class='nx-security-card'><div class='nx-security-card-head'><div><h3>"+nxEscape(item.name||"Unnamed integration")+"</h3><p>"+"Scheduled monitoring paused · secure egress required"+"</p></div><span class='nx-security-count'>"+findings.length+" item(s)</span></div>"+content+"</article>";
   }).join("");
 
   const critical=integrations.reduce((n,item)=>{
@@ -400,15 +399,6 @@ async function nxRenderSecurityReview(host){
   host.innerHTML="<div class='nx-security-intro'><b>Configuration review — not a penetration test</b><p>NEXORA reviews saved endpoint settings, monitoring configuration, recent check timestamps, and manually entered permission mappings. It does not scan external systems, inspect API response bodies, or verify real-world authorization.</p><div class='nx-security-summary'><span><strong>"+integrations.length+"</strong> integration(s) reviewed</span><span><strong>"+critical+"</strong> endpoint configuration issue(s)</span></div></div><div class='nx-security-grid'>"+cards+"</div>";
 }
 
-function nxBindTestActions(){
-  const host=document.getElementById("genericContent");
-  if(!host||host.dataset.testActionsBound==="true")return;
-  host.dataset.testActionsBound="true";
-  host.addEventListener("click",event=>{
-    const button=event.target.closest(".nx-rerun-test");
-    if(button&&button.dataset.id)nxRunCheck(button.dataset.id,button);
-  });
-}
 function nxBindPermissionForm(){
   const form=document.getElementById("nxPermissionForm");
   if(!form)return;
@@ -566,8 +556,7 @@ function nxRenderSchemaLab(host){
 
 window.nxRenderDataPage=nxRenderDataPage;
 
-async function nxRunCheck(id,button){if(!nxSession)return;if(button)button.disabled=true;nxShow("Running endpoint check…");try{await nxFresh();const response=await fetch(NX_URL+"/functions/v1/run-integration-check",{method:"POST",headers:nxHeaders(nxSession.access_token),body:JSON.stringify({integration_id:id})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(nxApiError(response,result,"Endpoint check failed."));await nxLoad();if(document.getElementById("genericTitle").textContent==="Integrations")await nxRenderDataPage("integrations");nxShow("Check "+result.status+" · "+result.latency_ms+" ms");}catch(error){nxDevError("Endpoint check failed.",error);nxShow(nxFriendlyError(error,"Could not run endpoint check."));}finally{if(button)button.disabled=false;}}
-document.addEventListener("click",event=>{const button=event.target.closest(".nx-check-integration");if(button)nxRunCheck(button.dataset.checkId,button);});
+
 document.addEventListener("click",event=>{
  const openAuth=event.target.closest("[data-nx-open-auth]");
  if(openAuth){nxOpen();return;}

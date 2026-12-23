@@ -23,6 +23,8 @@ assert.match(script, /function deleteConversation/);
 assert.match(script, /function deleteAllConversations/);
 assert.match(script, /nxChatClearAll/);
 assert.match(script, /localStorage\.setItem\(NX_AI_HISTORY_KEY/);
-assert.doesNotMatch(script, /nxChatModel/);\nassert.match(script, /A failed provider request is not an assistant reply/);\nassert.doesNotMatch(script, /conversation\\.messages\\.push\\(\\{role:"assistant",content:"Unable to answer:/);
+assert.doesNotMatch(script, /nxChatModel/);
+assert.match(script, /A failed provider request is not an assistant reply/);
+assert.doesNotMatch(script, /conversation\.messages\.push\(\{role:"assistant",content:"Unable to answer:/);
 
 console.log("NEXORA AI chat security and UI regression checks passed.");

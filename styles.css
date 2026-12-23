@@ -1632,3 +1632,11 @@ button.auth-button:not(:has(svg))::before,
   .topbar-actions { max-width: 66%; gap: 3px; }
   .topbar-actions .auth-button { max-width: 112px; padding-left: 7px; padding-right: 7px; font-size: 10px; }
 }
+
+
+/* Clear warning treatment for the intentionally paused outbound monitor. */
+.demo-banner.monitoring-paused{background:#fff7e8;border:1px solid #ead9af;color:#74521a;box-shadow:none}
+.demo-banner.monitoring-paused .demo-dot{background:#d49b36;box-shadow:0 0 0 4px rgba(212,155,54,.14)}
+.demo-banner.monitoring-paused b{color:#765018}
+.demo-banner.monitoring-paused span:not(.demo-dot){color:#78684f}
+.nx-monitor-paused{border-color:#ead9af!important;background:#fff7e8!important;color:#74521a!important}

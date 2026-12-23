@@ -11,14 +11,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=df695b5777">
-  <link rel="stylesheet" href="styles.css?v=df695b5777">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261223-brand-status">
+  <link rel="stylesheet" href="styles.css?v=20261223-brand-status">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#overview" data-go="overview" aria-label="NEXORA CONNECT home">
-        <span class="brand-mark" aria-hidden="true"><img src="favicon.svg?v=df695b5777" alt=""></span>
+        <span class="brand-mark" aria-hidden="true"><img src="favicon.svg?v=20261223-brand-status" alt=""></span>
         <span class="brand-name">NEXORA<span>CONNECT</span></span>
       </a>
       <div class="workspace-label">WORKSPACE</div>
@@ -60,7 +60,7 @@
       </header>
 
       <div class="content">
-        <div class="demo-banner"><span class="demo-dot"></span><div><b>Scheduled monitoring</b><span>Enable monitoring per integration. The scheduler polls every minute; each integration is checked at its selected interval and alerts follow consecutive failures.</span></div><button type="button" id="dismissBanner" aria-label="Close">×</button></div>
+        <div class="demo-banner monitoring-paused"><span class="demo-dot"></span><div><b>Scheduled monitoring is paused</b><span>Automatic endpoint checks are paused until a DNS-pinned outbound proxy is deployed and verified. Saved settings are retained; new endpoint checks are currently unavailable.</span></div><button type="button" id="dismissBanner" aria-label="Close">×</button></div>
 
         <section class="page-section" id="overviewPage">
           <div class="page-heading"><div><div class="eyebrow">CONTROL CENTER</div><h1><span class="page-title-icon" data-page-icon="overview" aria-hidden="true"></span><span>Overview</span></h1><p class="subtitle">Monitor the health of your AI integrations in one place.</p></div><div class="overview-actions"><button class="secondary-button" id="refreshDashboardBtn" type="button"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg> Refresh data</button><button type="button" class="primary-button" id="addIntegrationBtn"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add integration</button></div></div>
@@ -109,8 +109,8 @@
   </div>
 
   <div class="nx-auth-backdrop" id="nxAuthBackdrop"><section class="nx-auth-card" role="dialog" aria-modal="true" aria-labelledby="nxAuthTitle"><div class="eyebrow">NEXORA CONNECT ACCOUNT</div><h2 id="nxAuthTitle">Sign in to your workspace</h2><p class="nx-auth-intro">Create an account or sign in to save and access your integrations.</p><form id="nxAuthForm"><label for="nxEmail">Email address</label><input id="nxEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"><label for="nxPassword">Password</label><input id="nxPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"><div class="nx-auth-actions"><button class="primary-button" type="submit" id="nxAuthSubmit">Sign in</button><button class="secondary-button" type="button" id="nxAuthSwitch">Create account</button></div></form><button class="nx-forgot-password" type="button" id="nxForgotPassword">Forgot password?</button><p class="nx-auth-message" id="nxAuthMessage" role="status"></p><button class="nx-auth-close" type="button" id="nxAuthClose">Continue in demo mode</button></section></div>
-  <script src="supabase.js?v=df695b5777"></script>
+  <script src="supabase.js?v=20261223-brand-status"></script>
   <div class="toast" id="toast" role="status"></div>
-  <script src="app.js?v=df695b5777"></script>
+  <script src="app.js?v=20261223-brand-status"></script>
 </body>
 </html>

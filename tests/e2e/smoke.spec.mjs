@@ -102,7 +102,7 @@ test("smoke: sign in, add an HTTPS integration, no console or CSP errors", async
   await page.locator("#integrationForm button[type=submit]").click();
 
   await expect(page.locator("#integrationRows")).toContainText("Smoke Health Check");
-  await expect(page.locator("#integrationRows")).toContainText("Run check");
+  await expect(page.locator("#integrationRows")).toContainText("Unavailable · secure egress");
 
   expect(await page.evaluate(() => window.__cspViolations)).toEqual([]);
   expect(errors).toEqual([]);
