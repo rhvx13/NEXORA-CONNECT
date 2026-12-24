@@ -1648,7 +1648,7 @@ button.auth-button:not(:has(svg))::before,
 .brand-mark{border-radius:50%!important;overflow:hidden!important;}
 .brand-mark img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;}
 
- 
+
 /* Keep account identity, workspace selection and actions readable on phones. */
 .topbar { min-width: 0; }
 .breadcrumb { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
