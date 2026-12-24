@@ -13,10 +13,10 @@ let selectedAttachments=[];
 function readContext(){
   let session;
   try{session=JSON.parse(localStorage.getItem(NX_AI_SESSION_KEY)||"null");}
-  catch{throw new Error("Your saved sign-in session could not be read. Sign in again from VORZALUNE CONNECT.");}
+  catch{throw new Error("Your saved sign-in session could not be read. Sign in again from RUVANTIR CONNECT.");}
   const workspaceId=localStorage.getItem(NX_AI_WORKSPACE_KEY);
-  if(!session?.access_token)throw new Error("Sign in to VORZALUNE CONNECT before chatting.");
-  if(!workspaceId)throw new Error("Choose a workspace in VORZALUNE CONNECT before chatting.");
+  if(!session?.access_token)throw new Error("Sign in to RUVANTIR CONNECT before chatting.");
+  if(!workspaceId)throw new Error("Choose a workspace in RUVANTIR CONNECT before chatting.");
   return{session,workspaceId};
 }
 function saveSession(session){
@@ -26,7 +26,7 @@ function saveSession(session){
 }
 let refreshPromise=null;
 async function refreshSession(session){
-  if(!session?.refresh_token)throw new Error("Your sign-in session needs refreshing. Return to VORZALUNE CONNECT and sign in again.");
+  if(!session?.refresh_token)throw new Error("Your sign-in session needs refreshing. Return to RUVANTIR CONNECT and sign in again.");
   if(refreshPromise)return refreshPromise;
   refreshPromise=(async()=>{
     const response=await fetch(NX_AI_URL+"/auth/v1/token?grant_type=refresh_token",{
@@ -36,7 +36,7 @@ async function refreshSession(session){
     const data=await response.json().catch(()=>({}));
     if(!response.ok||!data.access_token||!data.refresh_token){
       try{localStorage.removeItem(NX_AI_SESSION_KEY);}catch{}
-      throw new Error(data.msg||data.message||data.error_description||"Your session could not be refreshed. Sign in again from VORZALUNE CONNECT.");
+      throw new Error(data.msg||data.message||data.error_description||"Your session could not be refreshed. Sign in again from RUVANTIR CONNECT.");
     }
     return saveSession(data);
   })().finally(()=>{refreshPromise=null;});
@@ -96,7 +96,7 @@ function addMessage(role,content){
   const body=document.createElement("div");body.className="nx-chat-message-body";
   const text=document.createElement("div");text.className="nx-chat-message-text";text.dir="auto";text.lang="auto";text.textContent=escapeText(content);
   if(role==="assistant"){
-    const name=document.createElement("div");name.className="nx-chat-message-name";name.textContent="VORZALUNE AI";
+    const name=document.createElement("div");name.className="nx-chat-message-name";name.textContent="RUVANTIR AI";
     body.append(name);
   }
   body.append(text);
@@ -123,10 +123,10 @@ function closeSidebar(){$("nxChatSidebar").classList.remove("open");}
 function showError(message){$("nxChatError").textContent=message;$("nxChatError").classList.remove("hidden");}
 function setBusy(value){busy=value;$("nxChatSend").disabled=value;$("nxChatInput").disabled=value;$("nxChatPlus").disabled=value;$("nxChatSend").textContent=value?"…":"↑";}
 function renderAttachments(){const host=$("nxChatAttachmentPreview");host.replaceChildren();host.classList.toggle("hidden",selectedAttachments.length===0);selectedAttachments.forEach((file,index)=>{const chip=document.createElement("div");chip.className="nx-chat-attachment-chip";const icon=document.createElement("b");icon.textContent=file.type.startsWith("video/")?"▶":"▧";const name=document.createElement("span");name.textContent=file.name;name.title=file.name;const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Remove "+file.name);remove.addEventListener("click",()=>{selectedAttachments.splice(index,1);renderAttachments();});chip.append(icon,name,remove);host.append(chip);});}
-function addFiles(fileList,kind){const files=Array.from(fileList||[]);const valid=files.filter(file=>kind==="image"?file.type.startsWith("image/"):file.type.startsWith("video/"));if(!valid.length)return;selectedAttachments.push(...valid);renderAttachments();$("nxChatPlusMenu").classList.add("hidden");$("nxChatPlus").setAttribute("aria-expanded","false");showError("تم اختيار الملفات. رفع الصور والفيديوهات وتحليلها غير مفعّل بعد في خدمة VORZALUNE AI؛ حالياً يمكن إرسال الرسائل النصية فقط.");}
+function addFiles(fileList,kind){const files=Array.from(fileList||[]);const valid=files.filter(file=>kind==="image"?file.type.startsWith("image/"):file.type.startsWith("video/"));if(!valid.length)return;selectedAttachments.push(...valid);renderAttachments();$("nxChatPlusMenu").classList.add("hidden");$("nxChatPlus").setAttribute("aria-expanded","false");showError("تم اختيار الملفات. رفع الصور والفيديوهات وتحليلها غير مفعّل بعد في خدمة RUVANTIR AI؛ حالياً يمكن إرسال الرسائل النصية فقط.");}
 function showThinking(){
   const row=document.createElement("div");row.className="nx-chat-thinking";row.id="nxChatThinking";
-  row.append("VORZALUNE AI is thinking ");for(let i=0;i<3;i++){const dot=document.createElement("i");row.append(dot);}
+  row.append("RUVANTIR AI is thinking ");for(let i=0;i<3;i++){const dot=document.createElement("i");row.append(dot);}
   $("nxChatMessages").append(row);row.scrollIntoView({block:"end"});
 }
 async function sendMessage(value){
@@ -149,8 +149,8 @@ async function sendMessage(value){
       response=await requestChat(context.session.access_token);
     }
     const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data.error||data.message||"VORZALUNE AI could not answer. Please try again.");
-    const answer=String(data.reply||"").trim();if(!answer)throw new Error("VORZALUNE AI returned an empty answer. Try again.");
+    if(!response.ok)throw new Error(data.error||data.message||"RUVANTIR AI could not answer. Please try again.");
+    const answer=String(data.reply||"").trim();if(!answer)throw new Error("RUVANTIR AI returned an empty answer. Try again.");
     conversation.messages.push({role:"assistant",content:answer});conversation.updatedAt=Date.now();saveHistory();renderChat();renderHistory();
   }catch(error){
     const message=error.name==="AbortError"?"The AI service took too long to respond. Your message is saved; please try again.":(error.message||"Connection failed. Your message is saved; please try again.");
