@@ -91,6 +91,41 @@ test("smoke: sign in, add an HTTPS integration, no console or CSP errors", async
   await expect(page.locator("#nxSignOut")).toBeVisible();
   await expect(page.locator("#nxWorkspaceSelect")).toBeVisible();
   await expect(page.locator(".workspace-switch b")).toHaveText("Smoke Workspace");
+  const accountHeader = await page.evaluate(() => {
+    const selectors = [
+      "#nxAuthUser",
+      "#nxWorkspaceSelect",
+      "#nxCreateWorkspace",
+      "#nxSignIn",
+      "#nxSignOut",
+      ".topbar-actions .icon-button",
+      ".topbar-actions .top-avatar",
+    ];
+    const items = selectors.flatMap(selector =>
+      [...document.querySelectorAll(selector)]
+        .filter(element => {
+          const box = element.getBoundingClientRect();
+          return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== "hidden";
+        })
+        .map(element => ({ selector, box: element.getBoundingClientRect() })),
+    );
+    const overlaps = [];
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i].box;
+        const b = items[j].box;
+        const intersects = a.left < b.right - 1 && a.right > b.left + 1 &&
+          a.top < b.bottom - 1 && a.bottom > b.top + 1;
+        if (intersects) overlaps.push(items[i].selector + " overlaps " + items[j].selector);
+      }
+    }
+    const outside = items
+      .filter(item => item.box.left < -1 || item.box.right > document.documentElement.clientWidth + 1)
+      .map(item => item.selector);
+    return { overlaps, outside };
+  });
+  expect(accountHeader.overlaps).toEqual([]);
+  expect(accountHeader.outside).toEqual([]);
 
   await page.locator("#addIntegrationBtn").click();
   await page.locator("#integrationName").fill("Smoke Health Check");
