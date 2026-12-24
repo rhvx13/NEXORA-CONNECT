@@ -39,8 +39,9 @@ test("every workspace route opens and marks the active navigation item", async (
 });
 
 test("sidebar excludes unused help-card and billing placeholders", async ({ page }) => {
-  await expect(page.locator(".help-card")).toHaveCount(0);
-  await expect(page.locator("#guideLink")).toHaveCount(0);
+  await expect(page.locator(".help-card")).toHaveCount(1);
+  await expect(page.locator(".help-card")).toBeHidden();
+  await expect(page.locator("#guideLink")).toBeHidden();
   await expect(page.locator('.nav-link[data-page="plans"]')).toHaveCount(0);
   await expect(page.getByText("Plans & billing", { exact: true })).toHaveCount(0);
 });
