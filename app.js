@@ -46,7 +46,6 @@ form.addEventListener("submit",event=>{event.preventDefault();showToast("Sign in
 document.getElementById("dismissBanner").addEventListener("click",()=>{try{localStorage.setItem("nx_monitor_banner_dismissed","1");}catch(e){/* Storage blocked; the banner is hidden for this page view only. */}document.querySelector(".demo-banner").classList.add("hidden");});
 document.getElementById("mobileMenu").addEventListener("click",()=>{const sidebar=document.getElementById("sidebar");const button=document.getElementById("mobileMenu");const open=sidebar.classList.toggle("open");button.setAttribute("aria-expanded",String(open));});
 document.addEventListener("click",event=>{const sidebar=document.getElementById("sidebar");const button=document.getElementById("mobileMenu");if(window.matchMedia("(max-width: 700px)").matches&&sidebar.classList.contains("open")&&!sidebar.contains(event.target)&&!button.contains(event.target)){sidebar.classList.remove("open");button.setAttribute("aria-expanded","false");}});
-document.getElementById("guideLink").addEventListener("click",event=>{event.preventDefault();showPage("guide");});
 renderEmptyState();
 nxSyncTitleIcon("overview");
 function nxSyncTitleIcon(page){
