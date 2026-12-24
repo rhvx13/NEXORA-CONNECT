@@ -1,6 +1,6 @@
-# NEXORA CONNECT
+# VORZALUNE CONNECT
 
-NEXORA CONNECT is an early-stage integration reliability workspace.
+VORZALUNE CONNECT is an early-stage integration reliability workspace.
 
 ## Current implementation
 
@@ -21,7 +21,7 @@ NEXORA CONNECT is an early-stage integration reliability workspace.
 - JSON Schema validation currently runs against pasted samples in the browser. It is not yet wired to live API response bodies and does not implement the full JSON Schema specification.
 - No outbound email, Slack, or webhook notification provider is configured; alerts remain in-app.
 - Automated HEAD-based health checks, latency measurements, scheduled checks, and in-app alerts are implemented. They only test public HTTPS endpoints without credentials and do not inspect response bodies.
-- Permission governance metadata is manually entered. NEXORA does not discover or enforce permissions at external providers.
+- Permission governance metadata is manually entered. VORZALUNE does not discover or enforce permissions at external providers.
 - Audit records currently cover integration lifecycle changes only.
 - Reliability metrics are calculated from recorded check history; they remain unmeasured until real checks have run.
 - Email confirmation behavior depends on Supabase Auth settings. Configure the GitHub Pages URL as the Supabase Site URL and add it to the allowed redirect URLs.
