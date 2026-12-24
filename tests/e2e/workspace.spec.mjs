@@ -45,6 +45,12 @@ test("sidebar excludes unused help-card and billing placeholders", async ({ page
   await expect(page.getByText("Plans & billing", { exact: true })).toHaveCount(0);
 });
 
+test("old billing bookmarks redirect to the launch checklist", async ({ page }) => {
+  await page.goto("/#plans");
+  await expect(page.locator("#genericTitle")).toHaveText("Security & launch");
+  await expect(page.locator('.nav-link[data-page="launch"]')).toHaveAttribute("aria-current", "page");
+});
+
 test("topbar controls wrap below the breadcrumb on narrow screens", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
