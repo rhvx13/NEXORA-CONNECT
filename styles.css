@@ -1680,3 +1680,6 @@ button.auth-button:not(:has(svg))::before,
   #nxWorkspaceSelect { flex-basis: 115px; max-width: 145px; }
   #nxCreateWorkspace, #nxSignOut, #nxSignIn { padding: 0 8px; font-size: 10px; }
 }
+
+/* Keep the obsolete helper card out of the interface without coupling it to brand copy. */
+.help-card { display: none !important; }
