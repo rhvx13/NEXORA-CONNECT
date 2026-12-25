@@ -1686,6 +1686,9 @@ body {
 .brand-name, .page-heading h1, .panel-heading h2, .metric-value,
 .workspace-switch b, .profile-row b { color: var(--ruvantir-ink) !important; }
 .brand-mark { background: var(--ruvantir-sky-soft) !important; border: 1px solid #D6EDF7 !important; }
+.brand-mark img { object-fit: contain !important; border-radius: 8px; }
+.auth-button, .icon-button { background: #FFFFFF !important; border: 1px solid var(--ruvantir-line) !important; color: var(--ruvantir-ink) !important; border-radius: 9px; }
+.auth-button:hover, .icon-button:hover { background: var(--ruvantir-sky-soft) !important; border-color: var(--ruvantir-blue) !important; color: var(--ruvantir-blue-deep) !important; }
 .workspace-switch, .main-nav .nav-link, .profile-row { color: #49677A !important; }
 .main-nav .nav-link:hover, .workspace-switch:hover {
   background: var(--ruvantir-sky-soft) !important; color: var(--ruvantir-blue-deep) !important;
