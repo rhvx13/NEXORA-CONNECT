@@ -17,7 +17,7 @@ Latest evidence: QA head `601ca76df8718593c0c0433d3b85d884f86b9a9a`; workflow ru
 
 - [ ] Open https://rhvx13.github.io/NEXORA-CONNECT/ in a fresh browser tab.
 - [ ] Confirm the page loads over HTTPS without a browser error.
-- [ ] Navigate through Dashboard, Integrations, Events, Permissions, Alerts, Audit Log, External Connections, Schema Lab, Security Review, and Plans & Billing.
+- [ ] Navigate through Dashboard, Integrations, Events, Permissions, Alerts, Audit Log, External Connections, Schema Lab, Security Review.
 - [ ] Check the layout at a narrow mobile width and confirm controls remain readable and usable.
 - [ ] Refresh a page and confirm it returns to the app rather than a GitHub Pages 404.
 
@@ -71,7 +71,6 @@ Monitoring currently uses public HTTPS endpoint checks and HEAD requests. It doe
 - [ ] Confirm Notifications explains the Resend sender and Slack workspace/channel prerequisites.
 - [ ] With owner-configured Resend and Slack sandbox credentials, send a test notification and verify the delivery history records the actual result.
 - [ ] Trigger an authorized test alert and recovery; verify opened and resolved attempts and failures appear in delivery history. Dispatch the same alert/channel/event concurrently and sequentially; confirm only the worker that atomically reserves the deterministic delivery key contacts the provider. Confirm a deliberate test-notification click still creates a separate delivery. The QA branch flags zero-attempt reservations older than 10 minutes for manual review during scheduled monitor runs; verify this with a controlled test. It does not automatically resend ambiguous deliveries.
-- [ ] Confirm Plans & Billing remains informational and has no checkout or payment collection.
 - [ ] Review [Production Readiness](PRODUCTION_READINESS.md) with the authorized project owner before any provider credentials, live integrations, or billing setup is considered.
 
 ## 6. Known launch blockers and limitations
@@ -81,7 +80,6 @@ Monitoring currently uses public HTTPS endpoint checks and HEAD requests. It doe
 - Custom webhook delivery is not implemented.
 - Salesforce PKCE S256 is implemented in the QA branch but not yet sandbox-verified; Slack PKCE remains unimplemented/unverified. Do not enable provider policies that require or assume PKCE until their provider-specific flows are completed and tested.
 - Alert notification dispatch suppresses repeated/concurrent workers with a deterministic delivery key and atomic reservation. This is not exactly-once delivery: provider timeouts can leave the external outcome uncertain. The QA branch flags abandoned zero-attempt reservations for manual review but does not implement automatic lease-based recovery or safe automatic resend.
-- Plans are informational concepts; no checkout, subscription, or payment processing exists.
 - Permission mappings are governance notes and are not enforced at external providers.
 - The Security Review page is a manual checklist, not a penetration test or certification.
 - Supabase leaked-password protection is disabled on the current Free project.

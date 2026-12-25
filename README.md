@@ -49,7 +49,6 @@ Current project URL: https://rhvx13.github.io/NEXORA-CONNECT/
 
 - The External Connections page lists Slack, HubSpot, and Salesforce setup requirements. Server-side OAuth handlers and encrypted token storage are implemented in the QA branch, but the updated functions are not deployed and no live provider credentials or sandbox round trips have been verified.
 - Notification preferences and delivery history are stored in owner-scoped Supabase tables; launch checklist acknowledgements remain local to the current browser. In-app alerts are available. Resend email and Slack delivery handlers exist in the QA branch, but no live provider configuration or delivery has been verified; custom webhooks are disabled.
-- The Plans & Billing page now provides a plan comparison, device-local plan preview, subscription status, payment configuration status, and an honest empty invoice history. The preview is not a subscription; no checkout, payment collection, recurring billing, or trial activation is implemented.
 - The Security & Launch checklist is a manual readiness tracker, not an automated penetration test or certification.
 
 ## Monitoring verification
@@ -118,15 +117,6 @@ GitHub Actions deployment run #140 completed successfully on 2026-12-14 for comm
 - [User guide](docs/USER_GUIDE.md) — account access, integration setup, monitoring, and current feature limitations.
 - [Release test checklist](docs/RELEASE_TEST_CHECKLIST.md) — manual checks to complete before a wider beta.
 - [Production readiness plan](docs/PRODUCTION_READINESS.md) — verified scope, open findings, and launch gates.
-
-
-## Billing center scope
-
-- The billing screen is a non-transactional prototype: Free is the current workspace tier; Pro and Team remain planned tiers with pricing not yet configured.
-- Plan previews are stored only in the current browser. They do not change account entitlements, create a subscription, start a trial, or charge money.
-- Invoice history is empty until verified payment records exist; the interface never invents invoices or receipts.
-- No payment card, bank, or billing credential fields are present. Checkout and payment collection remain disabled.
-- The live-payment implementation is intentionally gated on an authorized adult/business owner establishing the merchant account, legal/tax/refund terms, and provider credentials, followed by a server-side integration and sandbox verification.
 
 
 ## Billing security design and verification plan
@@ -204,7 +194,7 @@ GitHub Actions deployment run #140 completed successfully on 2026-12-14 for comm
 - `index.html` — single page shell. Local CSS, JS and favicon links share one content hash (`?v=<hash>`).
 - `styles.css` — single merged stylesheet (base layout, theme layers, Studio theme, polish and cross-browser rules, in that cascade order).
 - `supabase.js` — Supabase Auth session, workspace loading, data pages, Schema Lab, error helpers.
-- `app.js` — navigation, modal/forms, data pages for connections/notifications/plans/launch, hash routing, and optional UI enhancements (sounds, motion, empty-state illustrations).
+- `app.js` — navigation, modal/forms, data pages for connections/notifications/launch, hash routing, and optional UI enhancements (sounds, motion, empty-state illustrations).
 - `scripts/update-version.mjs` (`npm run version`) — recomputes the content hash and stamps every `?v=` reference in `index.html`. Run it after changing `styles.css`, `supabase.js`, `app.js` or `favicon.svg`.
 - `scripts/smoke-check.mjs` — static integrity checks (IDs, labels, resources, CSP).
 - `npm run test:security` — checks browser files for server-only secret markers and Edge Function guards.
@@ -232,7 +222,7 @@ Note: the smoke test (`tests/e2e/smoke.spec.mjs`) mocks Supabase with `page.rout
 5. **Edit / delete**: Edit loads saved values and saves changes; Delete asks for confirmation and removes the row (audit entry remains).
 6. **Run check**: Run check shows "Running endpoint check…" and then a status/latency toast or a clear error.
 7. **Workspace**: after sign-in, the sidebar shows the active workspace name. Switching workspace reloads data. Creating a workspace asks for a name.
-8. **All 13 sidebar pages**: Overview, Integrations, API Tests, Security review, Events, Alerts, Permissions, Schema Lab, Audit log, External connections, Notifications, Plans & billing, Launch checklist open with real states (signed-out pages ask for sign-in; no fake records).
+8. **All 12 sidebar pages**: Overview, Integrations, API Tests, Security review, Events, Alerts, Permissions, Schema Lab, Audit log, External connections, Notifications, Launch checklist open with real states (signed-out pages ask for sign-in; no fake records).
 9. **Demo / prototype labels**: footer shows "Demo platform · Prototype v0.1", the workspace button shows the demo plan when signed out, and the Add integration dialog states that email alerts are not configured.
 10. **Permissions**: add, edit and delete a permission mapping for an integration; the form validates the name and reloads the list.
 11. **Schema Lab**: Validate JSON works locally with an example and an invalid sample; Reset example restores defaults.

@@ -95,7 +95,7 @@ check(!/<input[^>]*(?:card|cvc|cvv|iban)/i.test(html + app), "The frontend must 
 check(!/data-page=["']plans["']/.test(html) && !/plans:\["Plans & billing"/.test(app), "Billing navigation and route must not be exposed in the workspace.");
 check(!/nx-billing-overview|nx_billing_plan_preview|data-plan-preview|Checkout is not configured/.test(app), "Billing and checkout preview UI must not exist in the product code.");
 check(!/stripe\.com|paddle\.com|checkout\.sessions|payment_intent|createSubscription/i.test(app), "The product must not initiate real payment flows.");
-check(/\.help-card\s*\{\s*display:\s*none\s*!important;\s*\}/.test(css) && !/getElementById\(["']guideLink/.test(app), "The obsolete help-card must stay hidden and have no active JavaScript handler.");
+check(!/help-card/.test(html + css) && !/guideLink/.test(html + app) && /id="aiTeamLink"/.test(html) && /href="ai-team\.html"/.test(html), "The obsolete help-card must be removed and the AI team link must remain.");
 check(/const endpoint=new URL\(item\.base_url\)/.test(supabase), "Security review must parse saved endpoint URLs before evaluating them.");
 check(/endpoint\.protocol!==["']https:["']/.test(supabase), "Security review must flag endpoints that do not use HTTPS.");
 check(/endpoint\.username\|\|endpoint\.password/.test(supabase), "Security review must flag embedded endpoint credentials.");

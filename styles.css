@@ -35,11 +35,6 @@ table { border-collapse: collapse; }
 .nav-icon { width: 19px; display: inline-grid; place-items: center; font-size: 15px; }
 .nav-count { margin-left: auto; padding: 3px 7px; border-radius: 20px; font-size: 10px; }
 .sidebar-bottom { margin-top: auto; padding-top: 18px; }
-.help-card { padding: 15px; border-radius: 13px; margin-bottom: 4px; }
-.help-icon { font-size: 19px; margin-bottom: 8px; }
-.help-card b { display: block; font-size: 12px; }
-.help-card p { margin: 5px 0 10px; font-size: 11px; line-height: 1.6; }
-.help-card a { font-size: 11px; font-weight: 650; text-decoration: none; }
 .profile-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 15px 4px 2px; border-top: 1px solid transparent; }
 .profile-row > div:nth-child(2) { flex: 1; min-width: 0; }
 .profile-avatar { width: 32px; height: 32px; border-radius: 50%; font-size: 11px; }
@@ -512,10 +507,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .nav-icon{width:19px;display:inline-grid;place-items:center;color:#8ea8d2;font-size:15px}
 .nav-link.active .nav-icon{color:#9fc2ff}
 .sidebar-bottom{margin-top:auto;padding-top:24px}
-.help-card{padding:15px;border:1px solid rgba(121,157,212,.16);border-radius:15px;background:linear-gradient(145deg,rgba(26,48,78,.7),rgba(15,27,45,.72))}
-.help-card b{font-size:12px;color:#e9f1ff}
-.help-card p{margin:5px 0 10px;font-size:11px;color:#9aabc3}
-.help-card a{font-size:11px;font-weight:650;color:#9fc1ff}
 .profile-row{display:flex;align-items:center;gap:10px;padding:17px 7px 3px;margin-top:15px;border-top:1px solid var(--nx-border)}
 .profile-row>div:nth-child(2){display:grid;gap:2px;flex:1}
 .profile-avatar{width:32px;height:32px;border-radius:50%;font-size:11px}
@@ -736,9 +727,6 @@ p{color:var(--nx-text-muted);line-height:1.65}
 .sidebar .main-nav .nav-link.active{background:#d9eee2;color:#145b46;border-color:#c1e2d0;box-shadow:inset 3px 0 0 #087f63;font-weight:700}
 .nav-icon{color:inherit}
 .sidebar-bottom{border-top:1px solid #345047}
-.help-card{background:#203b34;border:1px solid #345248;border-radius:13px;box-shadow:none}
-.help-card b{color:#f2f7f3}.help-card p{color:#b0c2b8}
-.help-card a{color:#9de0c0}
 .profile-row{border-top:0}
 .main-area{background:var(--nx-bg);min-width:0}
 .topbar{background:rgba(255,254,250,.94);border-bottom:1px solid var(--nx-border);box-shadow:0 2px 10px rgba(38,49,41,.025);backdrop-filter:blur(14px)}
@@ -903,11 +891,6 @@ label,.modal label,.nx-auth-card label{color:#53645a}
 .nav-icon { width: 17px; height: 17px; display: inline-grid; place-items: center; font-size: 13px; }
 .nav-icon svg { width: 16px; height: 16px; display: block; }
 .sidebar-bottom { padding-top: 8px; }
-.help-card { padding: 10px; border-radius: 11px; margin-bottom: 0; }
-.help-icon { font-size: 15px; margin-bottom: 4px; }
-.help-card b { font-size: 12.5px; }
-.help-card p { margin: 3px 0 6px; font-size: 11.5px; }
-.help-card a { font-size: 11.5px; }
 .profile-row { margin-top: 6px; padding: 8px 4px 0; gap: 8px; }
 .profile-avatar { width: 28px; height: 28px; font-size: 10.5px; }
 .profile-row b { font-size: 12px; }
@@ -1144,7 +1127,6 @@ select,
   .nx-ripple { display: none; }
 }
 
-
 /* ---------- Readability and contrast pass ---------- */
 /* Muted labels were below 4.5:1 on the ivory surface; darken them without changing the palette. */
 .panel-heading p, .chart-note, .chart-empty, .metric-foot span:last-child, .empty-state p, .nx-inline-hint { color: #5a675f; }
@@ -1159,7 +1141,6 @@ select,
   .text-button { min-height: 44px; }
   .modal input, .modal select, .nx-auth-card input { min-height: 44px; }
   .modal-actions button, .nx-auth-actions button { min-height: 44px; }
-  .help-card a { display: inline-flex; align-items: center; min-height: 44px; }
   .close-modal, .demo-banner button { min-width: 44px; min-height: 44px; }
 }
 
@@ -1185,7 +1166,6 @@ select,
   .topbar-actions { gap: 4px; }
   .icon-button { width: 44px; height: 44px; min-height: 44px; }
 }
-
 
 /* ---------- Cross-browser and device support ---------- */
 /* Selects styled as buttons (workspace picker) need left padding after appearance:none. */
@@ -1214,8 +1194,6 @@ select.auth-button { padding-left: 10px; padding-right: 26px; max-width: 150px; 
   .workspace-switch { margin-bottom: 8px; }
   .sidebar .main-nav { margin-top: 4px; }
   .sidebar .main-nav .nav-link { min-height: 31px; padding-top: 5px; padding-bottom: 5px; }
-  .help-card { padding: 8px 10px; }
-  .help-card p { display: none; }
   .profile-row { padding-top: 5px; }
 }
 
@@ -1235,7 +1213,6 @@ select.auth-button { padding-left: 10px; padding-right: 26px; max-width: 150px; 
   .metric-grid { gap: 10px; margin-bottom: 10px; }
   .section-grid, .bottom-grid { grid-template-columns: 1fr; gap: 10px; }
   .sidebar .main-nav .nav-link { min-height: 44px; padding-top: 9px; padding-bottom: 9px; }
-  .help-card p { display: none; }
 }
 
 /* iOS and Android touch screens of any width (including tablets): keep form fields at 16px so iOS Safari never auto-zooms. */
@@ -1264,7 +1241,6 @@ select.auth-button { padding-left: 10px; padding-right: 26px; max-width: 150px; 
 .table-empty-cell { text-align: center; padding: 24px; }
 .table-empty-cell.is-muted { color: #8795aa; }
 
-
 /* ============================================================
    Compact dashboard layout and label icons (2026-12-20)
    Slightly smaller spacing, type and chrome; an icon before page
@@ -1287,11 +1263,6 @@ body { font-size: 13px; }
 .nav-icon svg { width: 16px !important; height: 16px !important; }
 .sidebar .main-nav .nav-link.active .nav-icon { color: #087f63; }
 .sidebar-bottom { padding-top: 8px; }
-.help-card { padding: 9px 10px; margin-bottom: 2px; border-radius: 10px; }
-.help-icon { font-size: 14px; margin-bottom: 3px; }
-.help-card b { font-size: 11px; }
-.help-card p { margin: 3px 0 5px; font-size: 10px; line-height: 1.4; }
-.help-card a { font-size: 10.5px; }
 .profile-row { margin-top: 6px; padding: 8px 2px 0; gap: 8px; }
 .profile-avatar { width: 27px; height: 27px; font-size: 10px; }
 .topbar { min-height: 48px; padding: 0 clamp(12px, 2vw, 24px); gap: 10px; }
@@ -1444,7 +1415,6 @@ button.auth-button:not(:has(svg))::before,
   .primary-button, .secondary-button, button.primary-button, button.secondary-button, .auth-button { min-height: 44px; padding: 0 13px; font-size: 12px; }
   .icon-button { width: 40px; height: 40px; min-height: 40px; }
   .text-button { min-height: 44px; }
-  .help-card a { min-height: 44px; }
   .modal input, .modal select, .nx-auth-card input { min-height: 44px; }
   .modal-actions button, .nx-auth-actions button { min-height: 44px; }
   .content { padding: 12px 10px 18px; }
@@ -1474,7 +1444,6 @@ button.auth-button:not(:has(svg))::before,
   .topbar-actions { gap: 4px; }
   .auth-button { padding: 5px 8px; font-size: 10.5px; }
 }
-
 
 /* Mobile landscape: let the drawer itself scroll so its footer never covers navigation links. */
 @media (max-height: 500px) and (max-width: 950px) and (orientation: landscape) {
@@ -1536,8 +1505,6 @@ button.auth-button:not(:has(svg))::before,
   .topbar-actions { gap: 3px; }
   .topbar-actions .auth-button { max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
 }
-
-
 
 /* Final responsive topbar layout: no collisions at browser zoom or desktop-site changes. */
 .topbar {
@@ -1633,7 +1600,6 @@ button.auth-button:not(:has(svg))::before,
   .topbar-actions .auth-button { max-width: 112px; padding-left: 7px; padding-right: 7px; font-size: 10px; }
 }
 
-
 /* Clear warning treatment for the intentionally paused outbound monitor. */
 .demo-banner.monitoring-paused{background:#fff7e8;border:1px solid #ead9af;color:#74521a;box-shadow:none}
 .demo-banner.monitoring-paused .demo-dot{background:#d49b36;box-shadow:0 0 0 4px rgba(212,155,54,.14)}
@@ -1643,11 +1609,9 @@ button.auth-button:not(:has(svg))::before,
 
 .modal-description.monitor-status-note{padding:10px 12px;border:1px solid #ead9af;border-radius:10px;background:#fff7e8;color:#74521a}
 
-
 /* Keep the NEXORA CONNECT brand mark circular at every breakpoint. */
 .brand-mark{border-radius:50%!important;overflow:hidden!important;}
 .brand-mark img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;}
-
 
 /* Keep account identity, workspace selection and actions readable on phones. */
 .topbar { min-width: 0; }
@@ -1681,5 +1645,6 @@ button.auth-button:not(:has(svg))::before,
   #nxCreateWorkspace, #nxSignOut, #nxSignIn { padding: 0 8px; font-size: 10px; }
 }
 
-/* Keep the obsolete helper card out of the interface without coupling it to brand copy. */
-.help-card { display: none !important; }
+/* Standalone sidebar link to the RUVANTIR AI assistant page. */
+.sidebar-ai-link { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 6px; padding: 8px 10px; border: 1px solid transparent; border-radius: 9px; color: var(--nx-text); font-size: 12.5px; font-weight: 650; text-decoration: none; }
+.sidebar-ai-link:hover { border-color: var(--nx-border-hover); background: var(--nx-bg-soft); }

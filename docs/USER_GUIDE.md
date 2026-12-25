@@ -57,7 +57,6 @@ A health check is a limited endpoint availability signal. It is not a full integ
 - **Schema Lab:** validate pasted JSON samples locally in the browser against a supported subset of JSON Schema.
 - **External Connections:** connect Slack, HubSpot, or Salesforce through the server-side OAuth flow. A connection is available only after an authorized project owner registers each provider app and configures its client ID, client secret, and the OAuth encryption key in Supabase. Until then, the page shows the missing server settings and keeps Connect disabled.
 - **Notifications:** save account-scoped preferences for email and Slack, send a test message, and review actual delivery attempts. Email requires a verified sender plus Resend server settings, and delivery is restricted to the confirmed email address on the workspace account. Slack requires a connected workspace, the required bot scopes, and the bot added to the selected channel. Custom webhooks are not supported.
-- **Plans & Billing:** review future plan concepts; no checkout or subscription is active.
 - **Security & Launch:** review outstanding launch requirements. Acknowledgements are stored in the current browser only.
 
 ## 6. Password recovery
