@@ -1647,3 +1647,87 @@ button.auth-button:not(:has(svg))::before,
 /* Keep the NEXORA CONNECT brand mark circular at every breakpoint. */
 .brand-mark{border-radius:50%!important;overflow:hidden!important;}
 .brand-mark img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;}
+
+
+/* ---------- RUVANTIR CONNECT: white + sky-blue visual theme ---------- */
+:root {
+  color-scheme: light;
+  --ruvantir-ink: #123047;
+  --ruvantir-muted: #607b8d;
+  --ruvantir-line: #dceef5;
+  --ruvantir-sky: #20b9e8;
+  --ruvantir-sky-deep: #078fc4;
+  --ruvantir-sky-soft: #e8f8fd;
+  --ruvantir-white: #ffffff;
+}
+html, body { background: #f5fcff !important; color: var(--ruvantir-ink) !important; }
+body {
+  background:
+    radial-gradient(900px 420px at 90% -12%, rgba(56, 189, 248, .13), transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #f3fbff 100%) !important;
+  color: var(--ruvantir-ink) !important;
+}
+.sidebar {
+  background: linear-gradient(180deg, #ffffff 0%, #f2fbff 100%) !important;
+  border-right: 1px solid var(--ruvantir-line) !important;
+  color: var(--ruvantir-ink) !important;
+}
+.main-area { background: transparent !important; color: var(--ruvantir-ink) !important; }
+.topbar {
+  background: rgba(255,255,255,.88) !important;
+  border-bottom: 1px solid var(--ruvantir-line) !important;
+  color: var(--ruvantir-ink) !important;
+}
+.content { color: var(--ruvantir-ink) !important; }
+.brand-name, .page-heading h1, .panel-heading h2, .metric-value,
+.workspace-switch b, .profile-row b { color: #123047 !important; }
+.brand-mark { background: #e9f8fd !important; border: 1px solid #d4eef7 !important; }
+.workspace-switch, .main-nav .nav-link, .profile-row { color: #466477 !important; }
+.main-nav .nav-link:hover, .workspace-switch:hover {
+  background: #eaf8fd !important; color: #087eae !important;
+}
+.main-nav .nav-link.active, .main-nav .nav-link[aria-current="page"] {
+  background: #e1f6fd !important; color: #087eae !important;
+  border-color: #c4eaf6 !important;
+}
+.panel, .metric-card, .nx-security-card, .nx-provider-card, .nx-plan-card,
+.nx-settings-list, .nx-checklist, .generic-panel {
+  background: #ffffff !important;
+  border: 1px solid #dceef5 !important;
+  box-shadow: 0 8px 26px rgba(18, 87, 116, .055) !important;
+  color: var(--ruvantir-ink) !important;
+}
+.metric-symbol, .activity-icon, .empty-icon, .workspace-avatar {
+  background: #e5f7fd !important; color: #078fc4 !important;
+}
+.primary-button, button.primary-button {
+  background: linear-gradient(135deg, #20b9e8, #078fc4) !important;
+  border-color: transparent !important; color: #ffffff !important;
+}
+.secondary-button, button.secondary-button {
+  background: #e9f8fd !important; border: 1px solid #cdebf5 !important;
+  color: #087eae !important;
+}
+.text-button, a, .eyebrow, .health-change { color: #078fc4; }
+input, select, textarea {
+  background: #ffffff !important; color: #123047 !important;
+  border: 1px solid #cfe6ef !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #38bde8 !important;
+  box-shadow: 0 0 0 3px rgba(32,185,232,.13) !important;
+}
+th { background: #f0faff !important; color: #547487 !important; }
+td { color: #29485b !important; border-bottom-color: #e6f1f5 !important; }
+.chart-empty, .empty-state, .demo-banner, .help-card {
+  background: #effaff !important; border: 1px solid #d8f0f8 !important;
+  color: #36596c !important;
+}
+.footer { color: #7892a1 !important; border-top: 1px solid #dceef5 !important; }
+.modal, .nx-auth-card {
+  background: #ffffff !important; color: #123047 !important;
+  border: 1px solid #dceef5 !important;
+}
+.modal-backdrop, .nx-auth-backdrop { background: rgba(13, 47, 66, .38) !important; }
+.toast { background: #123047 !important; color: #ffffff !important; }
+.status { background: #eaf8fd !important; color: #087eae !important; }
