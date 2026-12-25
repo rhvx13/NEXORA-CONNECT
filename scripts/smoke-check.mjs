@@ -87,21 +87,15 @@ check(/if\(!nxSession\)\{nxShow\("Sign in first to save an integration\."\);nxOp
 check(/event\.key==="Escape"/.test(supabase) && /event\.key!=="Tab"/.test(supabase), "Authentication dialog must support Escape and keyboard focus containment.");
 
 
-check(/No recurring charge is active/.test(app), "Billing center must clearly state that no paid subscription is active.");
-check(/Plan preview only/.test(app) && /nx_billing_plan_preview/.test(app), "Plan selection must remain a local preview and must not activate billing.");
-check(/No invoices yet/.test(app) && /no paid transactions/i.test(app), "Billing history must not fabricate invoices or payment records.");
-check(/Checkout is not configured/.test(app) && /Payment collection is disabled/.test(app), "Live checkout and payment collection must remain disabled in the prototype.");
 check(!/<input[^>]*(?:card|cvc|cvv|iban)/i.test(html + app), "The frontend must not collect raw payment card or bank details.");
-check(/nx-billing-plan-grid/.test(css) && /nx-billing-stat-grid/.test(css), "Billing center responsive layout styles are missing.");
 
 
-check(/data-plan-preview=[^>]*aria-pressed=/.test(app), "Plan preview controls must expose their selected state to assistive technology.");
-check(/setAttribute\("aria-pressed",active\?"true":"false"\)/.test(app), "Plan preview selected state must update accessibly after interaction.");
-check(/id='nxBillingFeedback' role='status' aria-live='polite'/.test(app), "Billing preview feedback must be announced politely to assistive technology.");
-check(/if\(plans\.some\(plan=>plan\.id===saved\)\)preview=saved/.test(app), "Unrecognized local plan-preview values must never be trusted.");
-check(!/stripe\.com|paddle\.com|checkout\.sessions|payment_intent|createSubscription/i.test(app), "The static billing prototype must not initiate real payment flows.");
 
 
+check(!/data-page=["']plans["']/.test(html) && !/plans:\["Plans & billing"/.test(app), "Billing navigation and route must not be exposed in the workspace.");
+check(!/nx-billing-overview|nx_billing_plan_preview|data-plan-preview|Checkout is not configured/.test(app), "Billing and checkout preview UI must not exist in the product code.");
+check(!/stripe\.com|paddle\.com|checkout\.sessions|payment_intent|createSubscription/i.test(app), "The product must not initiate real payment flows.");
+check(/\.help-card\s*\{\s*display:\s*none\s*!important;\s*\}/.test(css) && !/getElementById\(["']guideLink/.test(app), "The obsolete help-card must stay hidden and have no active JavaScript handler.");
 check(/const endpoint=new URL\(item\.base_url\)/.test(supabase), "Security review must parse saved endpoint URLs before evaluating them.");
 check(/endpoint\.protocol!==["']https:["']/.test(supabase), "Security review must flag endpoints that do not use HTTPS.");
 check(/endpoint\.username\|\|endpoint\.password/.test(supabase), "Security review must flag embedded endpoint credentials.");

@@ -17,19 +17,20 @@ function showToast(message){toast.textContent=message;toast.classList.add("show"
 function openModal(){modalReturnFocus=document.activeElement;modal.classList.remove("hidden");setTimeout(()=>document.getElementById("integrationName").focus(),50);}
 function closeModal(){if(modal.classList.contains("hidden"))return;modal.classList.add("hidden");form.reset();document.getElementById("integrationId").value="";document.getElementById("modalTitle").textContent="Add integration";document.querySelector("#integrationForm button[type=submit]").textContent="Save integration";if(modalReturnFocus&&typeof modalReturnFocus.focus==="function")modalReturnFocus.focus();modalReturnFocus=null;}
 function showPage(page){
+  if(page==="plans") page="launch";
   const overview=page==="overview";
   document.getElementById("overviewPage").classList.toggle("hidden",!overview);
   document.getElementById("genericPage").classList.toggle("hidden",overview);
   document.querySelectorAll(".nav-link").forEach(link=>{const current=link.getAttribute("data-page")===String(page);link.classList.toggle("active",current);if(current)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");});
-  const titles={guide:["User guide","Learn how to use the current RUVANTIR CONNECT prototype."],integrations:["Integrations","Manage your saved connector records."],tests:["API Tests","Review recorded test history. New endpoint checks are paused pending secure outbound transport."],security:["Security review","Review integration configuration and setup risks."],events:["Events","Review events recorded in your workspace."],alerts:["Alerts","Review open and resolved monitoring alerts."],permissions:["Permissions","Review access scope, data classification, risk, expiry, and approval status."],schema:["Schema Lab","Validate sample JSON responses against a JSON Schema locally in this browser."],audit:["Audit log","Review audit records available to your account."],connections:["External connections","Review supported provider connection readiness and OAuth requirements."],notifications:["Notifications","Manage alert preferences and review in-app notification delivery."],plans:["Plans & billing","Review workspace tiers and subscription readiness."],launch:["Security & launch","Track the remaining production-readiness requirements."]};
+  const titles={guide:["User guide","Learn how to use the current RUVANTIR CONNECT prototype."],integrations:["Integrations","Manage your saved connector records."],tests:["API Tests","Review recorded test history. New endpoint checks are paused pending secure outbound transport."],security:["Security review","Review integration configuration and setup risks."],events:["Events","Review events recorded in your workspace."],alerts:["Alerts","Review open and resolved monitoring alerts."],permissions:["Permissions","Review access scope, data classification, risk, expiry, and approval status."],schema:["Schema Lab","Validate sample JSON responses against a JSON Schema locally in this browser."],audit:["Audit log","Review audit records available to your account."],connections:["External connections","Review supported provider connection readiness and OAuth requirements."],notifications:["Notifications","Manage alert preferences and review in-app notification delivery."],launch:["Security & launch","Track the remaining production-readiness requirements."]};
   const info=titles[page]||titles.integrations;
   document.getElementById("genericTitle").textContent=info[0];
   nxSyncTitleIcon(page);
-  document.getElementById("genericAddBtn").classList.toggle("hidden",page==="alerts"||page==="security"||page==="schema"||["connections","notifications","plans","launch"].includes(page));
+  document.getElementById("genericAddBtn").classList.toggle("hidden",page==="alerts"||page==="security"||page==="schema"||["connections","notifications","launch"].includes(page));
   document.getElementById("genericSubtitle").textContent=info[1];
   document.getElementById("breadcrumbCurrent").textContent=overview?"Overview":info[0];
   document.getElementById("sidebar").classList.remove("open");document.getElementById("mobileMenu").setAttribute("aria-expanded","false");
-  if(!overview&&["guide","connections","notifications","plans","launch"].includes(page)){renderBusinessPage(page);}
+  if(!overview&&["guide","connections","notifications","launch"].includes(page)){renderBusinessPage(page);}
   else if(!overview&&window.nxRenderDataPage)window.nxRenderDataPage(page);
 }
 document.querySelectorAll(".nav-link").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();showPage(link.dataset.page);}));
@@ -45,7 +46,6 @@ form.addEventListener("submit",event=>{event.preventDefault();showToast("Sign in
 document.getElementById("dismissBanner").addEventListener("click",()=>{try{localStorage.setItem("nx_monitor_banner_dismissed","1");}catch(e){/* Storage blocked; the banner is hidden for this page view only. */}document.querySelector(".demo-banner").classList.add("hidden");});
 document.getElementById("mobileMenu").addEventListener("click",()=>{const sidebar=document.getElementById("sidebar");const button=document.getElementById("mobileMenu");const open=sidebar.classList.toggle("open");button.setAttribute("aria-expanded",String(open));});
 document.addEventListener("click",event=>{const sidebar=document.getElementById("sidebar");const button=document.getElementById("mobileMenu");if(window.matchMedia("(max-width: 700px)").matches&&sidebar.classList.contains("open")&&!sidebar.contains(event.target)&&!button.contains(event.target)){sidebar.classList.remove("open");button.setAttribute("aria-expanded","false");}});
-document.getElementById("guideLink").addEventListener("click",event=>{event.preventDefault();showPage("guide");});
 renderEmptyState();
 nxSyncTitleIcon("overview");
 function nxSyncTitleIcon(page){
@@ -281,43 +281,6 @@ function renderBusinessPage(page){
   nxRenderNotifications(host);
   return;
  }
- if(page==="plans"){
-  const plans=[
-   {id:"free",name:"Free",label:"Current prototype tier",price:"$0",summary:"Explore the core workspace.",features:["Core dashboard and integrations","Manual API checks","Schema Lab","In-app alert history"],state:"Prototype access"},
-   {id:"pro",name:"Pro",label:"Planned tier",price:"Price to be set",summary:"For teams operating more connectors.",features:["Higher monitoring capacity","Expanded API test workflows","External notification delivery","Advanced audit and governance"],state:"Not available yet"},
-   {id:"team",name:"Team",label:"Planned tier",price:"Price to be set",summary:"For organizations with shared ownership.",features:["Shared team workspaces","Role-based team administration","Shared audit history","Organization-level controls"],state:"Not available yet"}
-  ];
-  let preview="free";
-  try{const saved=localStorage.getItem("nx_billing_plan_preview");if(plans.some(plan=>plan.id===saved))preview=saved;}catch(error){/* Storage blocked; keep the default preview. */}
-  const featureRows=[
-   ["Core dashboard","Included","Included","Included"],
-   ["Manual integrations","Included","Included","Included"],
-   ["Scheduled monitoring","Paused · secure egress required","Expanded capacity planned","Team capacity planned"],
-   ["API test workflows","Basic","Expanded","Expanded"],
-   ["External notifications","Not connected","Planned","Planned"],
-   ["Team administration","Not available","Not available","Planned"],
-   ["Billing and invoices","Not connected","Not connected","Not connected"]
-  ];
-  host.innerHTML="<div class='nx-billing-overview'>"+
-   "<div class='nx-billing-current'><div><span class='nx-billing-kicker'>CURRENT WORKSPACE TIER</span><h2>Free <span class='nx-status-pill'>Prototype</span></h2><p>Your workspace is not on a paid subscription. No recurring charge is active.</p></div><div class='nx-billing-current-value'><strong>$0</strong><span>Current amount</span></div></div>"+
-   "<div class='nx-billing-stat-grid'><article><span>Subscription status</span><b>Free · no paid subscription</b></article><article><span>Payment provider</span><b>Not connected</b></article><article><span>Payment method</span><b>None stored</b></article><article><span>Next billing date</span><b>Not applicable</b></article></div>"+
-   "<section class='nx-billing-section'><div class='nx-billing-section-head'><div><span class='nx-billing-kicker'>PLAN CATALOG</span><h3>Compare workspace plans</h3><p>Only the Free prototype tier is available. Pro and Team are future product plans; prices and commercial terms have not been set.</p></div></div><div class='nx-billing-plan-grid'>"+
-   plans.map(plan=>"<article class='nx-billing-plan "+(plan.id==="pro"?"is-featured ":"")+(preview===plan.id?"is-preview":"")+"'><div class='nx-billing-plan-top'><span class='nx-status-pill'>"+nxEscape(plan.label)+"</span>"+(preview===plan.id?"<span class='nx-billing-selected'>Preview selected</span>":"")+"</div><h4>"+nxEscape(plan.name)+"</h4><div class='nx-billing-price'>"+nxEscape(plan.price)+"</div><p>"+nxEscape(plan.summary)+"</p><ul>"+plan.features.map(feature=>"<li>"+nxEscape(feature)+"</li>").join("")+"</ul><div class='nx-billing-plan-foot'><span>"+nxEscape(plan.state)+"</span><button type='button' class='secondary-button' data-plan-preview='"+plan.id+"' aria-pressed='"+(preview===plan.id?"true":"false")+"'>"+(preview===plan.id?"Selected for preview":"Preview plan")+"</button></div></article>").join("")+
-   "</div><p class='nx-billing-feedback' id='nxBillingFeedback' role='status' aria-live='polite'>Plan preview only. Selecting a plan does not activate a subscription or charge an account.</p></section>"+
-   "<section class='nx-billing-section'><div class='nx-billing-section-head'><div><span class='nx-billing-kicker'>PLAN COMPARISON</span><h3>Feature overview</h3></div></div><div class='table-wrap nx-billing-table-wrap'><table class='nx-billing-table'><thead><tr><th>FEATURE</th><th>FREE</th><th>PRO</th><th>TEAM</th></tr></thead><tbody>"+featureRows.map(row=>"<tr>"+row.map((cell,index)=>"<td>"+(index===0?"<b>"+nxEscape(cell)+"</b>":nxEscape(cell))+"</td>").join("")+"</tr>").join("")+"</tbody></table></div></section>"+
-   "<section class='nx-billing-section'><div class='nx-billing-section-head'><div><span class='nx-billing-kicker'>BILLING HISTORY</span><h3>Invoices</h3><p>Invoices will appear here only after a real, verified billing transaction exists.</p></div></div><div class='nx-billing-empty'><span class='nx-billing-empty-icon'>▤</span><b>No invoices yet</b><p>There are no paid transactions or invoices associated with this prototype workspace.</p></div></section>"+
-   "<section class='nx-billing-section'><div class='nx-billing-section-head'><div><span class='nx-billing-kicker'>PAYMENT CONFIGURATION</span><h3>Payment methods and checkout</h3><p>Payment collection is disabled. This page does not request or store card numbers, bank details, billing addresses, or payment credentials.</p></div></div><div class='nx-billing-locked'><span class='nx-billing-lock'>⌑</span><div><b>Checkout is not configured</b><p>A payment provider, verified business account, server-side checkout session, signed webhooks, refunds, cancellations, and tax settings must be configured and tested by an authorized adult business owner before accepting payments.</p></div><span class='nx-status-pill'>Disabled</span></div></section>"+
-   "<div class='nx-billing-disclaimer'><b>Prototype notice</b><p>Plan previews are saved on this device only. They are not subscriptions, purchases, trials, invoices, or proof of payment. No money is collected and no payment processor is contacted.</p></div></div>";
-  host.querySelectorAll("[data-plan-preview]").forEach(button=>button.addEventListener("click",()=>{
-   const selected=button.dataset.planPreview;
-   if(!plans.some(plan=>plan.id===selected))return;
-   try{localStorage.setItem("nx_billing_plan_preview",selected);}catch(error){/* Storage blocked; the preview selection lasts for this page view only. */}
-   host.querySelectorAll(".nx-billing-plan").forEach(card=>card.classList.toggle("is-preview",card.querySelector("[data-plan-preview]")?.dataset.planPreview===selected));
-   host.querySelectorAll("[data-plan-preview]").forEach(control=>{const active=control.dataset.planPreview===selected;control.textContent=active?"Selected for preview":"Preview plan";control.setAttribute("aria-pressed",active?"true":"false");const badge=control.closest(".nx-billing-plan")?.querySelector(".nx-billing-selected");if(active&&!badge){const tag=document.createElement("span");tag.className="nx-billing-selected";tag.textContent="Preview selected";control.closest(".nx-billing-plan").querySelector(".nx-billing-plan-top").appendChild(tag);}else if(!active&&badge)badge.remove();});
-   const feedback=host.querySelector("#nxBillingFeedback");if(feedback)feedback.textContent=selected==="free"?"Free plan preview selected. No subscription or charge is created.":selected.toUpperCase()+" plan preview selected. This is not an active subscription; pricing and checkout are not configured.";
-  }));
-  return;
- }
  if(page==="launch"){
   const checks=[["auth","Authentication and recovery flow tested on the final domain"],["oauth","At least one real provider OAuth integration implemented and security-reviewed"],["delivery","Email/webhook delivery provider configured and tested"],["rls","RLS and database security review completed"],["password","Enable Supabase leaked-password protection"],["extension","Review pg_net extension schema finding without breaking cron"],["monitor","Test scheduled monitoring with a real, owned HTTPS health endpoint"],["backup","Backups, recovery procedure, and incident response documented"],["privacy","Privacy policy, data retention, deletion, and consent reviewed"],["load","Load, rate-limit, and abuse tests completed"],["beta","Consenting external beta users tested and feedback documented"]];
   let done={};try{done=JSON.parse(localStorage.getItem("nx_launch_checklist")||"{}");}catch(e){/* Storage blocked or invalid JSON; start with an empty checklist. */}
@@ -327,7 +290,9 @@ function renderBusinessPage(page){
 }
 
 const initialRoute = window.location.hash.replace(/^#/, "");
-if (initialRoute && [...document.querySelectorAll(".nav-link")].some(link => link.dataset.page === initialRoute)) {
+if (initialRoute === "plans") {
+  showPage("launch");
+} else if (initialRoute && [...document.querySelectorAll(".nav-link")].some(link => link.dataset.page === initialRoute)) {
   showPage(initialRoute);
 }
 
@@ -351,6 +316,7 @@ if (initialRoute && [...document.querySelectorAll(".nav-link")].some(link => lin
 
   function routeFromHash() {
     var route = window.location.hash.replace(/^#/, "");
+    if (route === "plans") return "launch";
     return allowedPage(route) ? route : "overview";
   }
 
@@ -387,7 +353,7 @@ if (initialRoute && [...document.querySelectorAll(".nav-link")].some(link => lin
         var signedIn = !document.getElementById("nxSignOut").classList.contains("hidden");
         var page = currentPage();
         if (signedIn && page && page !== "overview") {
-          if (["guide", "connections", "notifications", "plans", "launch"].indexOf(page) !== -1) {
+          if (["guide", "connections", "notifications", "launch"].indexOf(page) !== -1) {
             if (typeof window.renderBusinessPage === "function") window.renderBusinessPage(page);
           } else if (typeof window.nxRenderDataPage === "function") {
             await window.nxRenderDataPage(page);

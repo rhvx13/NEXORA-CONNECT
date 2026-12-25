@@ -11,7 +11,6 @@ const routes = [
   ["audit", "Audit log"],
   ["connections", "External connections"],
   ["notifications", "Notifications"],
-  ["plans", "Plans & billing"],
   ["launch", "Security & launch"],
 ];
 
@@ -39,14 +38,35 @@ test("every workspace route opens and marks the active navigation item", async (
   await expect(page.locator("#overviewPage")).toBeVisible();
 });
 
-test("the dedicated guide link opens the user guide", async ({ page }) => {
-  if (await page.locator("#mobileMenu").isVisible()) {
-    await page.locator("#mobileMenu").click();
-    await expect(page.locator("#sidebar")).toHaveClass(/open/);
-  }
-  await page.locator("#guideLink").click();
-  await expect(page.locator("#genericPage")).toBeVisible();
-  await expect(page.locator("#genericTitle")).toHaveText("User guide");
+test("sidebar excludes unused help-card and billing placeholders", async ({ page }) => {
+  await expect(page.locator(".help-card")).toHaveCount(1);
+  await expect(page.locator(".help-card")).toBeHidden();
+  await expect(page.locator("#guideLink")).toBeHidden();
+  await expect(page.locator('.nav-link[data-page="plans"]')).toHaveCount(0);
+  await expect(page.getByText("Plans & billing", { exact: true })).toHaveCount(0);
+});
+
+test("old billing bookmarks redirect to the launch checklist", async ({ page }) => {
+  await page.goto("/#plans");
+  await expect(page.locator("#genericTitle")).toHaveText("Security & launch");
+  await expect(page.locator('.nav-link[data-page="launch"]')).toHaveAttribute("aria-current", "page");
+});
+
+test("topbar controls wrap below the breadcrumb on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const positions = await page.evaluate(() => {
+    const breadcrumb = document.querySelector(".breadcrumb").getBoundingClientRect();
+    const actions = document.querySelector(".topbar-actions").getBoundingClientRect();
+    return {
+      breadcrumbBottom: breadcrumb.bottom,
+      actionsTop: actions.top,
+      actionsRight: actions.right,
+      viewportWidth: document.documentElement.clientWidth,
+    };
+  });
+  expect(positions.actionsTop).toBeGreaterThanOrEqual(positions.breadcrumbBottom - 1);
+  expect(positions.actionsRight).toBeLessThanOrEqual(positions.viewportWidth + 1);
 });
 
 test("integration dialog opens, focuses its first field, and closes", async ({ page }) => {
