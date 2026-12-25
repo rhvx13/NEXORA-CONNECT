@@ -1648,3 +1648,86 @@ button.auth-button:not(:has(svg))::before,
 /* Standalone sidebar link to the RUVANTIR AI assistant page. */
 .sidebar-ai-link { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 6px; padding: 8px 10px; border: 1px solid transparent; border-radius: 9px; color: var(--nx-text); font-size: 12.5px; font-weight: 650; text-decoration: none; }
 .sidebar-ai-link:hover { border-color: var(--nx-border-hover); background: var(--nx-bg-soft); }
+
+/* ---------- RUVANTIR CONNECT: white + sky-blue premium theme ---------- */
+:root {
+  color-scheme: light;
+  --ruvantir-ink: #102A43;
+  --ruvantir-muted: #607B8D;
+  --ruvantir-line: #DCEEF5;
+  --ruvantir-blue: #159DD8;
+  --ruvantir-blue-deep: #087EAE;
+  --ruvantir-cyan: #38C6D9;
+  --ruvantir-sky-soft: #EAF7FF;
+  --ruvantir-surface: #FFFFFF;
+  --ruvantir-page: #F1F8FC;
+}
+html, body {
+  background: var(--ruvantir-page) !important;
+  color: var(--ruvantir-ink) !important;
+}
+body {
+  background:
+    radial-gradient(850px 420px at 92% -14%, rgba(56,198,217,.12), transparent 62%),
+    linear-gradient(180deg, #FFFFFF 0%, #F1F8FC 100%) !important;
+  color: var(--ruvantir-ink) !important;
+}
+.sidebar {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7FCFF 100%) !important;
+  border-right: 1px solid var(--ruvantir-line) !important;
+  color: var(--ruvantir-ink) !important;
+}
+.main-area, .content { background: transparent !important; color: var(--ruvantir-ink) !important; }
+.topbar {
+  background: rgba(255,255,255,.94) !important;
+  border-bottom: 1px solid var(--ruvantir-line) !important;
+  color: var(--ruvantir-ink) !important;
+}
+.brand-name, .page-heading h1, .panel-heading h2, .metric-value,
+.workspace-switch b, .profile-row b { color: var(--ruvantir-ink) !important; }
+.brand-mark { background: var(--ruvantir-sky-soft) !important; border: 1px solid #D6EDF7 !important; }
+.workspace-switch, .main-nav .nav-link, .profile-row { color: #49677A !important; }
+.main-nav .nav-link:hover, .workspace-switch:hover {
+  background: var(--ruvantir-sky-soft) !important; color: var(--ruvantir-blue-deep) !important;
+}
+.main-nav .nav-link.active, .main-nav .nav-link[aria-current="page"] {
+  background: #E2F4FC !important; color: var(--ruvantir-blue-deep) !important;
+  border-color: #C5E8F5 !important;
+}
+.panel, .metric-card, .nx-security-card, .nx-provider-card, .nx-plan-card,
+.nx-settings-list, .nx-checklist, .generic-panel {
+  background: var(--ruvantir-surface) !important;
+  border: 1px solid var(--ruvantir-line) !important;
+  box-shadow: 0 8px 26px rgba(16,42,67,.055) !important;
+  color: var(--ruvantir-ink) !important;
+}
+.metric-symbol, .activity-icon, .empty-icon, .workspace-avatar {
+  background: #E5F5FC !important; color: var(--ruvantir-blue-deep) !important;
+}
+.primary-button, button.primary-button {
+  background: linear-gradient(135deg, var(--ruvantir-blue), var(--ruvantir-blue-deep)) !important;
+  border-color: transparent !important; color: #FFFFFF !important;
+}
+.secondary-button, button.secondary-button {
+  background: var(--ruvantir-sky-soft) !important; border: 1px solid #CDEAF5 !important;
+  color: var(--ruvantir-blue-deep) !important;
+}
+.text-button, a, .eyebrow, .health-change { color: var(--ruvantir-blue-deep); }
+input, select, textarea {
+  background: #FFFFFF !important; color: var(--ruvantir-ink) !important;
+  border: 1px solid #CFE3ED !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--ruvantir-cyan) !important;
+  box-shadow: 0 0 0 3px rgba(56,198,217,.15) !important;
+}
+th { background: #EFF8FC !important; color: #547487 !important; }
+td { color: #29485B !important; border-bottom-color: #E6F1F5 !important; }
+.footer { color: #7892A1 !important; border-top: 1px solid var(--ruvantir-line) !important; }
+.modal, .nx-auth-card {
+  background: #FFFFFF !important; color: var(--ruvantir-ink) !important;
+  border: 1px solid var(--ruvantir-line) !important;
+}
+.modal-backdrop, .nx-auth-backdrop { background: rgba(16,42,67,.38) !important; }
+.toast { background: var(--ruvantir-ink) !important; color: #FFFFFF !important; }
+.status { background: #EAF7FF !important; color: var(--ruvantir-blue-deep) !important; }

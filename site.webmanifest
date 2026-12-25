@@ -1,0 +1,17 @@
+{
+  "name": "RUVANTIR CONNECT",
+  "short_name": "RUVANTIR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#03091b",
+  "theme_color": "#03091b",
+  "icons": [
+    {
+      "src": "favicon.svg?v=20261225-ruvantir-mark",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
